@@ -28,6 +28,7 @@
             <a href="{{ route('indicadores.index') }}" class="btn btn-dark w-100 text-start mb-2">Indicadores</a>
             <a href="{{ route('seguimientos.index') }}" class="btn btn-dark w-100 text-start mb-2">Seguimiento</a>
             <a href="{{ route('auditoria.index') }}" class="btn btn-dark w-100 text-start mb-2">Auditoría</a>
+            <a href="{{ route('reportes.index') }}" class="btn btn-dark w-100 text-start mb-2">Reportes</a>
         </aside>
 
         <main class="col-md-10 p-4">
