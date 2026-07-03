@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Seguimiento;
 use App\Models\PlanInstitucional;
 use Illuminate\Http\Request;
+use App\Services\AuditoriaService;
 
 class SeguimientoController extends Controller
 {

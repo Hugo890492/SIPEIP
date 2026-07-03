@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PlanInstitucional;
 use App\Models\EntidadPublica;
+use App\Services\AuditoriaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -31,7 +32,6 @@ class PlanInstitucionalController extends Controller
     public function create()
     {
         $entidades = EntidadPublica::where('estado', true)->get();
-
         return view('planes.create', compact('entidades'));
     }
 
@@ -57,7 +57,13 @@ class PlanInstitucionalController extends Controller
             $data['archivo_tipo'] = $archivo->getClientOriginalExtension();
         }
 
-        PlanInstitucional::create($data);
+        $plan = PlanInstitucional::create($data);
+
+        AuditoriaService::registrar(
+            'CREAR',
+            'Planes Institucionales',
+            'Se registró el plan: ' . $plan->nombre
+        );
 
         return redirect()->route('planes.index')
             ->with('success', 'Plan institucional registrado correctamente.');
@@ -66,7 +72,6 @@ class PlanInstitucionalController extends Controller
     public function show(PlanInstitucional $plane)
     {
         $plane->load('entidad');
-
         return view('planes.show', ['plan' => $plane]);
     }
 
@@ -108,17 +113,31 @@ class PlanInstitucionalController extends Controller
 
         $plane->update($data);
 
+        AuditoriaService::registrar(
+            'ACTUALIZAR',
+            'Planes Institucionales',
+            'Se actualizó el plan: ' . $plane->nombre
+        );
+
         return redirect()->route('planes.index')
             ->with('success', 'Plan institucional actualizado correctamente.');
     }
 
     public function destroy(PlanInstitucional $plane)
     {
+        $nombrePlan = $plane->nombre;
+
         if ($plane->archivo_path && Storage::disk('public')->exists($plane->archivo_path)) {
             Storage::disk('public')->delete($plane->archivo_path);
         }
 
         $plane->delete();
+
+        AuditoriaService::registrar(
+            'ELIMINAR',
+            'Planes Institucionales',
+            'Se eliminó el plan: ' . $nombrePlan
+        );
 
         return redirect()->route('planes.index')
             ->with('success', 'Plan institucional eliminado correctamente.');

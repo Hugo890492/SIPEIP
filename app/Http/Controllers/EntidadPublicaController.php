@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Services\AuditoriaService;
 
 use App\Models\EntidadPublica;
 use Illuminate\Http\Request;
