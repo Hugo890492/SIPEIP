@@ -7,59 +7,19 @@ use Illuminate\Http\Request;
 
 class AuditoriaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
-    }
+        $buscar = $request->get('buscar');
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        $auditorias = Auditoria::with('usuario')
+            ->when($buscar, function ($query, $buscar) {
+                $query->where('accion', 'like', "%{$buscar}%")
+                    ->orWhere('modulo', 'like', "%{$buscar}%")
+                    ->orWhere('descripcion', 'like', "%{$buscar}%");
+            })
+            ->orderBy('id', 'desc')
+            ->paginate(15);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Auditoria $auditoria)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Auditoria $auditoria)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Auditoria $auditoria)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Auditoria $auditoria)
-    {
-        //
+        return view('auditoria.index', compact('auditorias', 'buscar'));
     }
 }
