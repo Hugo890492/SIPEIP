@@ -28,8 +28,12 @@
             <a href="{{ route('roles.index') }}" class="btn btn-dark w-100 text-start mb-2">
     Roles
 </a>
-            <a href="#" class="btn btn-dark w-100 text-start mb-2">Entidades Públicas</a>
-            <a href="#" class="btn btn-dark w-100 text-start mb-2">Planes Institucionales</a>
+            <a href="{{ route('entidades.index') }}" class="btn btn-dark w-100 text-start mb-2">
+    Entidades Públicas
+</a>
+            <a href="{{ route('planes.index') }}" class="btn btn-dark w-100 text-start mb-2">
+    Planes Institucionales
+</a>
             <a href="#" class="btn btn-dark w-100 text-start mb-2">Auditoría</a>
             <a href="#" class="btn btn-dark w-100 text-start mb-2">Reportes</a>
         </aside>

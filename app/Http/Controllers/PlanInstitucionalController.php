@@ -3,63 +3,124 @@
 namespace App\Http\Controllers;
 
 use App\Models\PlanInstitucional;
+use App\Models\EntidadPublica;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PlanInstitucionalController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $buscar = $request->get('buscar');
+        $estado = $request->get('estado');
+
+        $planes = PlanInstitucional::with('entidad')
+            ->when($buscar, function ($query, $buscar) {
+                $query->where('nombre', 'like', "%{$buscar}%")
+                    ->orWhere('periodo', 'like', "%{$buscar}%");
+            })
+            ->when($estado, function ($query, $estado) {
+                $query->where('estado', $estado);
+            })
+            ->orderBy('id', 'desc')
+            ->paginate(10);
+
+        return view('planes.index', compact('planes', 'buscar', 'estado'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $entidades = EntidadPublica::where('estado', true)->get();
+
+        return view('planes.create', compact('entidades'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'entidad_publica_id' => 'required|exists:entidades_publicas,id',
+            'nombre' => 'required|max:255',
+            'periodo' => 'required|max:20',
+            'descripcion' => 'nullable',
+            'estado' => 'required|max:50',
+            'archivo' => 'nullable|file|mimes:pdf,xlsx|max:5120',
+        ]);
+
+        $data = $request->except('archivo');
+
+        if ($request->hasFile('archivo')) {
+            $archivo = $request->file('archivo');
+            $path = $archivo->store('planes', 'public');
+
+            $data['archivo_nombre'] = $archivo->getClientOriginalName();
+            $data['archivo_path'] = $path;
+            $data['archivo_tipo'] = $archivo->getClientOriginalExtension();
+        }
+
+        PlanInstitucional::create($data);
+
+        return redirect()->route('planes.index')
+            ->with('success', 'Plan institucional registrado correctamente.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(PlanInstitucional $planInstitucional)
+    public function show(PlanInstitucional $plane)
     {
-        //
+        $plane->load('entidad');
+
+        return view('planes.show', ['plan' => $plane]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(PlanInstitucional $planInstitucional)
+    public function edit(PlanInstitucional $plane)
     {
-        //
+        $entidades = EntidadPublica::where('estado', true)->get();
+
+        return view('planes.edit', [
+            'plan' => $plane,
+            'entidades' => $entidades,
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, PlanInstitucional $planInstitucional)
+    public function update(Request $request, PlanInstitucional $plane)
     {
-        //
+        $request->validate([
+            'entidad_publica_id' => 'required|exists:entidades_publicas,id',
+            'nombre' => 'required|max:255',
+            'periodo' => 'required|max:20',
+            'descripcion' => 'nullable',
+            'estado' => 'required|max:50',
+            'archivo' => 'nullable|file|mimes:pdf,xlsx|max:5120',
+        ]);
+
+        $data = $request->except('archivo');
+
+        if ($request->hasFile('archivo')) {
+            if ($plane->archivo_path && Storage::disk('public')->exists($plane->archivo_path)) {
+                Storage::disk('public')->delete($plane->archivo_path);
+            }
+
+            $archivo = $request->file('archivo');
+            $path = $archivo->store('planes', 'public');
+
+            $data['archivo_nombre'] = $archivo->getClientOriginalName();
+            $data['archivo_path'] = $path;
+            $data['archivo_tipo'] = $archivo->getClientOriginalExtension();
+        }
+
+        $plane->update($data);
+
+        return redirect()->route('planes.index')
+            ->with('success', 'Plan institucional actualizado correctamente.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(PlanInstitucional $planInstitucional)
+    public function destroy(PlanInstitucional $plane)
     {
-        //
+        if ($plane->archivo_path && Storage::disk('public')->exists($plane->archivo_path)) {
+            Storage::disk('public')->delete($plane->archivo_path);
+        }
+
+        $plane->delete();
+
+        return redirect()->route('planes.index')
+            ->with('success', 'Plan institucional eliminado correctamente.');
     }
 }

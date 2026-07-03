@@ -2,68 +2,32 @@
 
 @section('content')
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>GestiÃ³n de Usuarios</h2>
-    <a href="{{ route('usuarios.create') }}" class="btn btn-primary">
-        Nuevo Usuario
-    </a>
-</div>
+<h2 class="mb-4">Dashboard Principal</h2>
 
-@if(session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
-@endif
+<div class="row mb-4">
+    <div class="col-md-3"><div class="card shadow-sm border-0"><div class="card-body">
+        <h6>Usuarios</h6><h3>{{ $usuarios }}</h3><small class="text-muted">Usuarios registrados</small>
+    </div></div></div>
+
+    <div class="col-md-3"><div class="card shadow-sm border-0"><div class="card-body">
+        <h6>Roles</h6><h3>{{ $roles }}</h3><small class="text-muted">Perfiles de acceso</small>
+    </div></div></div>
+
+    <div class="col-md-3"><div class="card shadow-sm border-0"><div class="card-body">
+        <h6>Entidades</h6><h3>{{ $entidades }}</h3><small class="text-muted">Entidades públicas</small>
+    </div></div></div>
+
+    <div class="col-md-3"><div class="card shadow-sm border-0"><div class="card-body">
+        <h6>Planes</h6><h3>{{ $planes }}</h3><small class="text-muted">Planes institucionales</small>
+    </div></div></div>
+</div>
 
 <div class="card shadow-sm border-0">
     <div class="card-header bg-white">
-        <strong>Listado de usuarios registrados</strong>
+        <strong>Resumen del sistema</strong>
     </div>
-
     <div class="card-body">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Correo</th>
-                    <th>Fecha de registro</th>
-                    <th width="180">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($usuarios as $usuario)
-                    <tr>
-                        <td>{{ $usuario->id }}</td>
-                        <td>{{ $usuario->name }}</td>
-                        <td>{{ $usuario->email }}</td>
-                        <td>{{ $usuario->created_at->format('d/m/Y') }}</td>
-                        <td>
-                            <a href="{{ route('usuarios.edit', $usuario) }}" class="btn btn-sm btn-warning">
-                                Editar
-                            </a>
-
-                            <form action="{{ route('usuarios.destroy', $usuario) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Â¿EstÃ¡ seguro de eliminar este usuario?')">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-sm btn-danger">
-                                    Eliminar
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" class="text-center text-muted">
-                            No existen usuarios registrados.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-
-        {{ $usuarios->links() }}
+        <p>El SIPeIP permite administrar usuarios, roles, entidades públicas y planes institucionales siguiendo arquitectura MVC con Laravel.</p>
     </div>
 </div>
 
