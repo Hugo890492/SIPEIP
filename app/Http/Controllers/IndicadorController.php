@@ -43,6 +43,8 @@ class IndicadorController extends Controller
             'unidad_medida' => 'nullable|max:50',
             'periodicidad' => 'nullable|max:50',
             'responsable' => 'nullable|max:255',
+            'objetivo_pnd' => 'nullable|max:255',
+'objetivo_ods' => 'nullable|max:255',
             'estado' => 'required|boolean',
         ]);
 
@@ -81,6 +83,8 @@ class IndicadorController extends Controller
             'periodicidad' => 'nullable|max:50',
             'responsable' => 'nullable|max:255',
             'estado' => 'required|boolean',
+            'objetivo_pnd' => 'nullable|max:255',
+            'objetivo_ods' => 'nullable|max:255',
         ]);
 
         $indicadore->update($request->all());

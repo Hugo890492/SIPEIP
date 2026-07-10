@@ -20,6 +20,8 @@ class Indicador extends Model
         'periodicidad',
         'responsable',
         'estado',
+        'objetivo_pnd',
+        'objetivo_ods',
     ];
 
     public function plan()

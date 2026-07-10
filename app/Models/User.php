@@ -29,4 +29,12 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function rol()
+{
+    return $this->belongsTo(\App\Models\Rol::class, 'rol_id');
+}
+public function tienePermiso(string $permiso): bool
+{
+    return in_array($permiso, $this->rol->permisos ?? []);
+}
 }

@@ -29,6 +29,122 @@
                     <th width="180">Acciones</th>
                 </tr>
             </thead>
+            <div class="card mb-4">
+
+    <div class="card-header">
+        Consulta de Entidades Públicas
+    </div>
+
+    <div class="card-body">
+
+        <form method="GET" action="{{ route('entidades.index') }}">
+
+            <div class="row">
+
+                <!-- BUSCADOR GENERAL -->
+                <div class="col-md-5">
+
+                    <label>
+                        Buscar entidad
+                    </label>
+
+                    <input
+                        type="text"
+                        name="buscar"
+                        class="form-control"
+                        placeholder="Código, nombre institucional o RUC"
+                        value="{{ request('buscar') }}">
+
+                </div>
+
+
+                <!-- FILTRO SECTOR -->
+                <div class="col-md-3">
+
+                    <label>
+                        Sector
+                    </label>
+
+                    <select name="sector" class="form-control">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        <option value="Educación">
+                            Educación
+                        </option>
+
+                        <option value="Salud">
+                            Salud
+                        </option>
+
+                        <option value="Planificación Nacional">
+                            Planificación Nacional
+                        </option>
+
+                        <option value="Transporte">
+                            Transporte
+                        </option>
+
+                        <option value="Economía y Finanzas">
+                            Economía y Finanzas
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- FILTRO NIVEL -->
+                <div class="col-md-3">
+
+                    <label>
+                        Nivel Gobierno
+                    </label>
+
+                    <select name="nivel_gobierno" class="form-control">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        <option value="Ejecutivo">
+                            Ejecutivo
+                        </option>
+
+                        <option value="GAD">
+                            GAD
+                        </option>
+
+                        <option value="Empresa Pública">
+                            Empresa Pública
+                        </option>
+
+                        <option value="Autónomo">
+                            Autónomo
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-md-1 d-flex align-items-end">
+
+                    <button class="btn btn-primary w-100">
+                        Buscar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
             <tbody>
                 @forelse($entidades as $entidad)
                     <tr>
@@ -58,14 +174,16 @@
                 @empty
                     <tr>
                         <td colspan="7" class="text-center text-muted">
-                            No existen entidades públicas registradas.
-                        </td>
+                            Use la barra de búsqueda o los filtros para consultar entidades públicas.                        </td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
 
-        {{ $entidades->links() }}
+    @if(method_exists($entidades, 'links'))
+    {{ $entidades->links() }}
+@endif
+
     </div>
 </div>
 
