@@ -102,16 +102,6 @@
     </div>
 </div>
 
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-white">
-        <strong>Resumen del avance del sistema</strong>
-    </div>
-    <div class="card-body">
-        <p>
-            El SIPeIP integra la gestión de usuarios, roles, entidades públicas,
-            planes institucionales, indicadores, seguimiento y auditoría bajo una arquitectura MVC con Laravel.
-        </p>
-    </div>
-</div>
+
 
 @endsection
