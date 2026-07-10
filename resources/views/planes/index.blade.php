@@ -103,7 +103,11 @@
             </tbody>
         </table>
 
-        {{ $planes->links() }}
+        @if(method_exists($planes, 'links'))
+    <div class="mt-3 pagination-sm">
+        {{ $planes->links('pagination::bootstrap-5') }}
+    </div>
+@endif
     </div>
 </div>
 

@@ -149,6 +149,20 @@
             background: #d6d8da;
             border-top: 2px solid #8b8f94;
         }
+                .pagination svg {
+            width: 16px !important;
+            height: 16px !important;
+        }
+
+        .pagination {
+            margin-bottom: 0;
+        }
+
+        .page-link {
+            padding: 4px 8px;
+            font-size: 13px;
+            border-radius: 0 !important;
+        }
     </style>
 </head>
 

@@ -1,0 +1,190 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use App\Models\Indicador;
+use App\Models\PlanInstitucional;
+
+class IndicadoresSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $indicadores = [
+            [
+                'plan' => 'Plan Estratégico Institucional de Educación',
+                'codigo' => 'IND-EDU-001',
+                'nombre' => 'Tasa de permanencia escolar',
+                'objetivo_pnd' => 'PND-03 Educación, salud y bienestar',
+                'objetivo_ods' => 'ODS-04 Educación de calidad',
+                'tipo_indicador' => 'Impacto',
+                'linea_base' => 80,
+                'meta' => 95,
+                'valor_actual' => 88,
+                'unidad_medida' => '%',
+                'periodicidad' => 'Anual',
+                'responsable' => 'Dirección de Planificación Educativa',
+                'estado' => true,
+            ],
+            [
+                'plan' => 'Plan Estratégico Institucional de Salud Pública',
+                'codigo' => 'IND-SAL-001',
+                'nombre' => 'Cobertura de atención primaria de salud',
+                'objetivo_pnd' => 'PND-03 Educación, salud y bienestar',
+                'objetivo_ods' => 'ODS-03 Salud y bienestar',
+                'tipo_indicador' => 'Resultado',
+                'linea_base' => 70,
+                'meta' => 90,
+                'valor_actual' => 82,
+                'unidad_medida' => '%',
+                'periodicidad' => 'Semestral',
+                'responsable' => 'Coordinación Nacional de Salud',
+                'estado' => true,
+            ],
+            [
+                'plan' => 'Plan de Fortalecimiento de Finanzas Públicas',
+                'codigo' => 'IND-FIN-001',
+                'nombre' => 'Ejecución presupuestaria institucional',
+                'objetivo_pnd' => 'PND-09 Planificación, inversión pública y sostenibilidad fiscal',
+                'objetivo_ods' => 'ODS-16 Paz, justicia e instituciones sólidas',
+                'tipo_indicador' => 'Gestión',
+                'linea_base' => 65,
+                'meta' => 95,
+                'valor_actual' => 72,
+                'unidad_medida' => '%',
+                'periodicidad' => 'Trimestral',
+                'responsable' => 'Dirección Financiera',
+                'estado' => true,
+            ],
+            [
+                'plan' => 'Plan Nacional de Infraestructura y Movilidad',
+                'codigo' => 'IND-TRA-001',
+                'nombre' => 'Kilómetros de infraestructura vial intervenida',
+                'objetivo_pnd' => 'PND-05 Infraestructura, movilidad y conectividad',
+                'objetivo_ods' => 'ODS-09 Industria, innovación e infraestructura',
+                'tipo_indicador' => 'Resultado',
+                'linea_base' => 120,
+                'meta' => 300,
+                'valor_actual' => 210,
+                'unidad_medida' => 'km',
+                'periodicidad' => 'Trimestral',
+                'responsable' => 'Subsecretaría de Infraestructura',
+                'estado' => true,
+            ],
+            [
+                'plan' => 'Plan de Gestión Ambiental Sostenible',
+                'codigo' => 'IND-AMB-001',
+                'nombre' => 'Áreas protegidas con acciones de conservación',
+                'objetivo_pnd' => 'PND-06 Transición ecológica y gestión ambiental',
+                'objetivo_ods' => 'ODS-15 Vida de ecosistemas terrestres',
+                'tipo_indicador' => 'Impacto',
+                'linea_base' => 45,
+                'meta' => 80,
+                'valor_actual' => 55,
+                'unidad_medida' => '%',
+                'periodicidad' => 'Anual',
+                'responsable' => 'Dirección de Gestión Ambiental',
+                'estado' => true,
+            ],
+            [
+                'plan' => 'Plan Nacional de Inclusión Social',
+                'codigo' => 'IND-SOC-001',
+                'nombre' => 'Cobertura de programas de protección social',
+                'objetivo_pnd' => 'PND-02 Desarrollo social y reducción de desigualdades',
+                'objetivo_ods' => 'ODS-01 Fin de la pobreza',
+                'tipo_indicador' => 'Impacto',
+                'linea_base' => 60,
+                'meta' => 90,
+                'valor_actual' => 84,
+                'unidad_medida' => '%',
+                'periodicidad' => 'Semestral',
+                'responsable' => 'Coordinación de Inclusión Social',
+                'estado' => true,
+            ],
+            [
+                'plan' => 'Plan de Desarrollo Agroproductivo',
+                'codigo' => 'IND-AGR-001',
+                'nombre' => 'Productividad agrícola sostenible incrementada',
+                'objetivo_pnd' => 'PND-04 Reactivación económica y empleo',
+                'objetivo_ods' => 'ODS-02 Hambre cero',
+                'tipo_indicador' => 'Resultado',
+                'linea_base' => 50,
+                'meta' => 85,
+                'valor_actual' => 61,
+                'unidad_medida' => '%',
+                'periodicidad' => 'Anual',
+                'responsable' => 'Dirección Agroproductiva',
+                'estado' => true,
+            ],
+            [
+                'plan' => 'Plan Ecuador Digital',
+                'codigo' => 'IND-TIC-001',
+                'nombre' => 'Servicios públicos digitalizados',
+                'objetivo_pnd' => 'PND-05 Infraestructura, movilidad y conectividad',
+                'objetivo_ods' => 'ODS-09 Industria, innovación e infraestructura',
+                'tipo_indicador' => 'Gestión',
+                'linea_base' => 35,
+                'meta' => 80,
+                'valor_actual' => 68,
+                'unidad_medida' => '%',
+                'periodicidad' => 'Trimestral',
+                'responsable' => 'Subsecretaría de Gobierno Digital',
+                'estado' => true,
+            ],
+            [
+                'plan' => 'Plan Nacional de Planificación Estratégica',
+                'codigo' => 'IND-PLAN-001',
+                'nombre' => 'Proyectos de inversión pública evaluados',
+                'objetivo_pnd' => 'PND-09 Planificación, inversión pública y sostenibilidad fiscal',
+                'objetivo_ods' => 'ODS-16 Paz, justicia e instituciones sólidas',
+                'tipo_indicador' => 'Estratégico',
+                'linea_base' => 55,
+                'meta' => 100,
+                'valor_actual' => 76,
+                'unidad_medida' => '%',
+                'periodicidad' => 'Trimestral',
+                'responsable' => 'Dirección de Inversión Pública',
+                'estado' => true,
+            ],
+            [
+                'plan' => 'Plan de Modernización Tributaria',
+                'codigo' => 'IND-TRIB-001',
+                'nombre' => 'Trámites tributarios digitalizados',
+                'objetivo_pnd' => 'PND-08 Institucionalidad, transparencia y eficiencia pública',
+                'objetivo_ods' => 'ODS-16 Paz, justicia e instituciones sólidas',
+                'tipo_indicador' => 'Gestión',
+                'linea_base' => 70,
+                'meta' => 100,
+                'valor_actual' => 95,
+                'unidad_medida' => '%',
+                'periodicidad' => 'Semestral',
+                'responsable' => 'Dirección de Modernización Tributaria',
+                'estado' => true,
+            ],
+        ];
+
+        foreach ($indicadores as $item) {
+            $plan = PlanInstitucional::where('nombre', $item['plan'])->first();
+
+            if ($plan) {
+                Indicador::updateOrCreate(
+                    ['codigo' => $item['codigo']],
+                    [
+                        'plan_institucional_id' => $plan->id,
+                        'objetivo_pnd' => $item['objetivo_pnd'],
+                        'objetivo_ods' => $item['objetivo_ods'],
+                        'tipo_indicador' => $item['tipo_indicador'],
+                        'nombre' => $item['nombre'],
+                        'linea_base' => $item['linea_base'],
+                        'meta' => $item['meta'],
+                        'valor_actual' => $item['valor_actual'],
+                        'unidad_medida' => $item['unidad_medida'],
+                        'periodicidad' => $item['periodicidad'],
+                        'responsable' => $item['responsable'],
+                        'estado' => $item['estado'],
+                    ]
+                );
+            }
+        }
+    }
+}

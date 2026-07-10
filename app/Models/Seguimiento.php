@@ -17,6 +17,19 @@ class Seguimiento extends Model
         'observaciones',
         'riesgo',
         'estado',
+        'periodo_evaluado',
+        'resultado_obtenido',
+        'analisis_tecnico',
+
+        'nivel_alerta',
+        'causa_desviacion',
+
+        'accion_correctiva',
+        'fecha_compromiso',
+
+        'responsable',
+        'cargo_responsable',
+        'correo_responsable',
     ];
 
     public function plan()

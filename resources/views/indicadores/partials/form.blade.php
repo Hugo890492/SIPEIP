@@ -116,33 +116,8 @@
     ];
 @endphp
 
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label class="form-label">Objetivo del PND</label>
-        <select name="objetivo_pnd" class="form-select">
-            <option value="">Seleccione un objetivo del PND</option>
-            @foreach($objetivosPND as $objetivo)
-                <option value="{{ $objetivo }}"
-                    {{ old('objetivo_pnd', $indicador->objetivo_pnd ?? '') == $objetivo ? 'selected' : '' }}>
-                    {{ $objetivo }}
-                </option>
-            @endforeach
-        </select>
-    </div>
 
-    <div class="col-md-6 mb-3">
-        <label class="form-label">Objetivo de Desarrollo Sostenible</label>
-        <select name="objetivo_ods" class="form-select">
-            <option value="">Seleccione un ODS</option>
-            @foreach($objetivosODS as $ods)
-                <option value="{{ $ods }}"
-                    {{ old('objetivo_ods', $indicador->objetivo_ods ?? '') == $ods ? 'selected' : '' }}>
-                    {{ $ods }}
-                </option>
-            @endforeach
-        </select>
     </div>
-</div>
     <select name="plan_institucional_id" class="form-select">
         <option value="">Seleccione un plan</option>
         @foreach($planes as $plan)

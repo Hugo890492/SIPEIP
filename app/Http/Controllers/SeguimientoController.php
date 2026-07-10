@@ -31,6 +31,19 @@ class SeguimientoController extends Controller
             'observaciones' => 'nullable',
             'riesgo' => 'required|max:50',
             'estado' => 'required|max:50',
+            'periodo_evaluado'=>'nullable',
+            'resultado_obtenido'=>'nullable',
+            'analisis_tecnico'=>'nullable',
+
+            'nivel_alerta'=>'nullable',
+            'causa_desviacion'=>'nullable',
+
+            'accion_correctiva'=>'nullable',
+            'fecha_compromiso'=>'nullable|date',
+
+            'responsable'=>'nullable',
+            'cargo_responsable'=>'nullable',
+            'correo_responsable'=>'nullable|email',
         ]);
 
         Seguimiento::create($request->all());
@@ -56,6 +69,19 @@ class SeguimientoController extends Controller
             'observaciones' => 'nullable',
             'riesgo' => 'required|max:50',
             'estado' => 'required|max:50',
+            'periodo_evaluado'=>'nullable',
+            'resultado_obtenido'=>'nullable',
+            'analisis_tecnico'=>'nullable',
+
+            'nivel_alerta'=>'nullable',
+            'causa_desviacion'=>'nullable',
+
+            'accion_correctiva'=>'nullable',
+            'fecha_compromiso'=>'nullable|date',
+
+            'responsable'=>'nullable',
+            'cargo_responsable'=>'nullable',
+            'correo_responsable'=>'nullable|email',
         ]);
 
         $seguimiento->update($request->all());

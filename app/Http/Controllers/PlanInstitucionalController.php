@@ -44,6 +44,15 @@ class PlanInstitucionalController extends Controller
             'descripcion' => 'nullable',
             'estado' => 'required|max:50',
             'archivo' => 'nullable|file|mimes:pdf,xlsx|max:5120',
+            'objetivo_pnd' => 'nullable|max:255',
+            'objetivo_ods' => 'nullable|max:255',
+            'politica_publica' => 'nullable|max:255',
+            'meta_nacional' => 'nullable|max:255',
+            'responsable' => 'nullable|max:255',
+            'cargo_responsable' => 'nullable|max:255',
+            'correo_responsable' => 'nullable|email|max:255',
+            'unidad_administrativa' => 'nullable|max:255',
+            'observaciones' => 'nullable',
         ]);
 
         $data = $request->except('archivo');
@@ -94,6 +103,15 @@ class PlanInstitucionalController extends Controller
             'descripcion' => 'nullable',
             'estado' => 'required|max:50',
             'archivo' => 'nullable|file|mimes:pdf,xlsx|max:5120',
+            'objetivo_pnd' => 'nullable|max:255',
+            'objetivo_ods' => 'nullable|max:255',
+            'politica_publica' => 'nullable|max:255',
+            'meta_nacional' => 'nullable|max:255',
+            'responsable' => 'nullable|max:255',
+            'cargo_responsable' => 'nullable|max:255',
+            'correo_responsable' => 'nullable|email|max:255',
+            'unidad_administrativa' => 'nullable|max:255',
+            'observaciones' => 'nullable',
         ]);
 
         $data = $request->except('archivo');

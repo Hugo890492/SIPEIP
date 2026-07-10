@@ -70,6 +70,192 @@
             </div>
 
             <a href="{{ route('planes.index') }}" class="btn btn-secondary">Cancelar</a>
+                    <hr>
+
+<h5>Alineación Estratégica SIPeIP</h5>
+
+
+<div class="row">
+
+    <div class="col-md-6 mb-3">
+
+        <label>
+            Objetivo del Plan Nacional de Desarrollo
+        </label>
+
+        <select name="objetivo_pnd" class="form-select">
+
+            <option value="">
+                Seleccione objetivo
+            </option>
+
+
+            @foreach([
+                'PND-01 Seguridad integral y paz ciudadana',
+                'PND-02 Desarrollo social y reducción de desigualdades',
+                'PND-03 Educación, salud y bienestar',
+                'PND-04 Reactivación económica y empleo',
+                'PND-05 Infraestructura, movilidad y conectividad',
+                'PND-06 Transición ecológica y gestión ambiental',
+                'PND-07 Desarrollo territorial y gestión de riesgos',
+                'PND-08 Institucionalidad y transparencia pública',
+                'PND-09 Planificación e inversión pública'
+            ] as $pnd)
+
+            <option value="{{ $pnd }}"
+                {{ old('objetivo_pnd',$plan->objetivo_pnd)==$pnd ? 'selected':'' }}>
+
+                {{ $pnd }}
+
+            </option>
+
+            @endforeach
+
+        </select>
+
+    </div>
+
+
+
+    <div class="col-md-6 mb-3">
+
+        <label>
+            Objetivo de Desarrollo Sostenible
+        </label>
+
+        <select name="objetivo_ods" class="form-select">
+
+            <option value="">
+                Seleccione ODS
+            </option>
+
+
+            @foreach([
+                'ODS-01 Fin de la pobreza',
+                'ODS-02 Hambre cero',
+                'ODS-03 Salud y bienestar',
+                'ODS-04 Educación de calidad',
+                'ODS-05 Igualdad de género',
+                'ODS-06 Agua limpia y saneamiento',
+                'ODS-07 Energía limpia',
+                'ODS-08 Trabajo decente',
+                'ODS-09 Industria e innovación',
+                'ODS-10 Reducción desigualdades',
+                'ODS-11 Ciudades sostenibles',
+                'ODS-12 Consumo responsable',
+                'ODS-13 Acción climática',
+                'ODS-14 Vida submarina',
+                'ODS-15 Ecosistemas terrestres',
+                'ODS-16 Paz e instituciones sólidas',
+                'ODS-17 Alianzas'
+            ] as $ods)
+
+
+            <option value="{{ $ods }}"
+            {{ old('objetivo_ods',$plan->objetivo_ods)==$ods ? 'selected':'' }}>
+
+                {{ $ods }}
+
+            </option>
+
+
+            @endforeach
+
+        </select>
+
+    </div>
+
+</div>
+            <hr>
+
+
+            <h5>Responsables Institucionales</h5>
+
+
+            <div class="row">
+
+
+            <div class="col-md-6 mb-3">
+
+            <label>Responsable institucional</label>
+
+            <input
+            type="text"
+            name="responsable"
+            class="form-control"
+            value="{{ old('responsable',$plan->responsable) }}">
+
+            </div>
+
+
+
+            <div class="col-md-6 mb-3">
+
+            <label>Cargo</label>
+
+            <input
+            type="text"
+            name="cargo_responsable"
+            class="form-control"
+            value="{{ old('cargo_responsable',$plan->cargo_responsable) }}">
+
+            </div>
+
+
+            </div>
+
+
+
+            <div class="row">
+
+            <div class="col-md-6 mb-3">
+
+            <label>Correo institucional</label>
+
+            <input
+            type="email"
+            name="correo_responsable"
+            class="form-control"
+            value="{{ old('correo_responsable',$plan->correo_responsable) }}">
+
+            </div>
+
+
+
+            <div class="col-md-6 mb-3">
+
+            <label>Unidad administrativa</label>
+
+            <input
+            type="text"
+            name="unidad_administrativa"
+            class="form-control"
+            value="{{ old('unidad_administrativa',$plan->unidad_administrativa) }}">
+
+            </div>
+
+
+            </div>
+
+
+
+            <hr>
+
+
+            <h5>Revisión del Plan</h5>
+
+
+            <div class="mb-3">
+
+            <label>Observaciones</label>
+
+            <textarea
+            name="observaciones"
+            rows="4"
+            class="form-control">{{ old('observaciones',$plan->observaciones) }}</textarea>
+
+
+            </div>
             <button class="btn btn-primary">Actualizar Plan</button>
         </form>
     </div>

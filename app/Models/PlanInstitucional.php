@@ -18,6 +18,15 @@ class PlanInstitucional extends Model
         'archivo_nombre',
         'archivo_path',
         'archivo_tipo',
+        'objetivo_pnd',
+        'objetivo_ods',
+        'politica_publica',
+        'meta_nacional',
+        'responsable',
+        'cargo_responsable',
+        'correo_responsable',
+        'unidad_administrativa',
+        'observaciones',
     ];
 
     public function entidad()
