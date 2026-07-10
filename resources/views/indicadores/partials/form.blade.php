@@ -32,6 +32,88 @@
         'ODS-16 Paz, justicia e instituciones sólidas',
         'ODS-17 Alianzas para lograr los objetivos',
     ];
+
+    $tiposIndicador = [
+        'Estratégico',
+        'Gestión',
+        'Resultado',
+        'Impacto',
+        'Operativo',
+    ];
+@endphp
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Objetivo del PND</label>
+        <select name="objetivo_pnd" class="form-select">
+            <option value="">Seleccione un objetivo del PND</option>
+            @foreach($objetivosPND as $objetivo)
+                <option value="{{ $objetivo }}"
+                    {{ old('objetivo_pnd', $indicador->objetivo_pnd ?? '') == $objetivo ? 'selected' : '' }}>
+                    {{ $objetivo }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Objetivo de Desarrollo Sostenible</label>
+        <select name="objetivo_ods" class="form-select">
+            <option value="">Seleccione un ODS</option>
+            @foreach($objetivosODS as $ods)
+                <option value="{{ $ods }}"
+                    {{ old('objetivo_ods', $indicador->objetivo_ods ?? '') == $ods ? 'selected' : '' }}>
+                    {{ $ods }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Tipo de indicador</label>
+    <select name="tipo_indicador" class="form-select">
+        <option value="">Seleccione el tipo</option>
+        @foreach($tiposIndicador as $tipo)
+            <option value="{{ $tipo }}"
+                {{ old('tipo_indicador', $indicador->tipo_indicador ?? '') == $tipo ? 'selected' : '' }}>
+                {{ $tipo }}
+            </option>
+        @endforeach
+    </select>
+</div>
+    @php
+    $objetivosPND = [
+        'PND-01 Seguridad integral y paz ciudadana',
+        'PND-02 Desarrollo social y reducción de desigualdades',
+        'PND-03 Educación, salud y bienestar',
+        'PND-04 Reactivación económica y empleo',
+        'PND-05 Infraestructura, movilidad y conectividad',
+        'PND-06 Transición ecológica y gestión ambiental',
+        'PND-07 Desarrollo territorial y gestión de riesgos',
+        'PND-08 Institucionalidad, transparencia y eficiencia pública',
+        'PND-09 Planificación, inversión pública y sostenibilidad fiscal',
+    ];
+
+    $objetivosODS = [
+        'ODS-01 Fin de la pobreza',
+        'ODS-02 Hambre cero',
+        'ODS-03 Salud y bienestar',
+        'ODS-04 Educación de calidad',
+        'ODS-05 Igualdad de género',
+        'ODS-06 Agua limpia y saneamiento',
+        'ODS-07 Energía asequible y no contaminante',
+        'ODS-08 Trabajo decente y crecimiento económico',
+        'ODS-09 Industria, innovación e infraestructura',
+        'ODS-10 Reducción de las desigualdades',
+        'ODS-11 Ciudades y comunidades sostenibles',
+        'ODS-12 Producción y consumo responsables',
+        'ODS-13 Acción por el clima',
+        'ODS-14 Vida submarina',
+        'ODS-15 Vida de ecosistemas terrestres',
+        'ODS-16 Paz, justicia e instituciones sólidas',
+        'ODS-17 Alianzas para lograr los objetivos',
+    ];
 @endphp
 
 <div class="row">

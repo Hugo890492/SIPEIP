@@ -11,6 +11,9 @@ class Indicador extends Model
 
     protected $fillable = [
         'plan_institucional_id',
+        'objetivo_pnd',
+        'objetivo_ods',
+        'tipo_indicador',
         'codigo',
         'nombre',
         'linea_base',
@@ -20,8 +23,6 @@ class Indicador extends Model
         'periodicidad',
         'responsable',
         'estado',
-        'objetivo_pnd',
-        'objetivo_ods',
     ];
 
     public function plan()
@@ -36,5 +37,36 @@ class Indicador extends Model
         }
 
         return round(($this->valor_actual / $this->meta) * 100, 2);
+    }
+
+    public function estadoCumplimiento()
+    {
+        $porcentaje = $this->porcentajeCumplimiento();
+
+        if ($porcentaje >= 100) {
+            return 'Cumplido';
+        }
+
+        if ($porcentaje >= 81) {
+            return 'En progreso';
+        }
+
+        if ($porcentaje >= 51) {
+            return 'En seguimiento';
+        }
+
+        return 'Crítico';
+    }
+
+    public function colorCumplimiento()
+    {
+        $estado = $this->estadoCumplimiento();
+
+        return match ($estado) {
+            'Cumplido' => 'success',
+            'En progreso' => 'primary',
+            'En seguimiento' => 'warning',
+            default => 'danger',
+        };
     }
 }
