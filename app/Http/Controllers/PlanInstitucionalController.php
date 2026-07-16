@@ -7,76 +7,114 @@ use App\Models\EntidadPublica;
 use App\Services\AuditoriaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-
+use App\Models\ObjetivoPnd;
+use App\Models\ObjetivoOds;
 class PlanInstitucionalController extends Controller
 {
     public function index(Request $request)
-    {
-        $buscar = $request->get('buscar');
-        $estado = $request->get('estado');
+{
+    $buscar = $request->get('buscar');
 
-        $planes = PlanInstitucional::with('entidad')
-            ->when($buscar, function ($query, $buscar) {
-                $query->where('nombre', 'like', "%{$buscar}%")
-                    ->orWhere('periodo', 'like', "%{$buscar}%");
-            })
-            ->when($estado, function ($query, $estado) {
-                $query->where('estado', $estado);
-            })
-            ->orderBy('id', 'desc')
-            ->paginate(10);
+    $planes = PlanInstitucional::with([
+        'entidad',
+        'objetivosPnd',
+        'objetivosOds',
+        'indicadores',
+        'seguimientos',
+    ])
+    ->when($buscar, function ($query, $buscar) {
+        $query->where(function ($q) use ($buscar) {
+            $q->where('nombre', 'like', "%{$buscar}%")
+                ->orWhere('periodo', 'like', "%{$buscar}%")
+                ->orWhereHas('entidad', function ($entidadQuery) use ($buscar) {
+                    $entidadQuery->where(
+                        'nombre',
+                        'like',
+                        "%{$buscar}%"
+                    );
+                })
+                ->orWhereHas('objetivosPnd', function ($pndQuery) use ($buscar) {
+                    $pndQuery->where(function ($subquery) use ($buscar) {
+                        $subquery
+                            ->where('codigo', 'like', "%{$buscar}%")
+                            ->orWhere('nombre', 'like', "%{$buscar}%");
+                    });
+                })
+                ->orWhereHas('objetivosOds', function ($odsQuery) use ($buscar) {
+                    $odsQuery->where(function ($subquery) use ($buscar) {
+                        $subquery
+                            ->where('codigo', 'like', "%{$buscar}%")
+                            ->orWhere('nombre', 'like', "%{$buscar}%");
+                    });
+                });
+        });
+    })
+    ->orderBy('id', 'desc')
+    ->paginate(10)
+    ->withQueryString();
 
-        return view('planes.index', compact('planes', 'buscar', 'estado'));
-    }
-
-    public function create()
-    {
-        $entidades = EntidadPublica::where('estado', true)->get();
-        return view('planes.create', compact('entidades'));
-    }
+    return view('planes.index', compact(
+        'planes',
+        'buscar'
+    ));
+}
 
     public function store(Request $request)
-    {
-        $request->validate([
-            'entidad_publica_id' => 'required|exists:entidades_publicas,id',
-            'nombre' => 'required|max:255',
-            'periodo' => 'required|max:20',
-            'descripcion' => 'nullable',
-            'estado' => 'required|max:50',
-            'archivo' => 'nullable|file|mimes:pdf,xlsx|max:5120',
-            'objetivo_pnd' => 'nullable|max:255',
-            'objetivo_ods' => 'nullable|max:255',
-            'politica_publica' => 'nullable|max:255',
-            'meta_nacional' => 'nullable|max:255',
-            'responsable' => 'nullable|max:255',
-            'cargo_responsable' => 'nullable|max:255',
-            'correo_responsable' => 'nullable|email|max:255',
-            'unidad_administrativa' => 'nullable|max:255',
-            'observaciones' => 'nullable',
-        ]);
+{
+    $datos = $request->validate([
+        'entidad_publica_id' => 'required|exists:entidades_publicas,id',
+        'nombre' => 'required|max:255',
+        'periodo' => 'required|max:50',
+        'descripcion' => 'nullable',
+        'estado' => 'required|max:50',
 
-        $data = $request->except('archivo');
+        'objetivos_pnd' => 'nullable|array',
+        'objetivos_pnd.*' => 'integer|exists:objetivos_pnd,id',
 
-        if ($request->hasFile('archivo')) {
-            $archivo = $request->file('archivo');
-            $path = $archivo->store('planes', 'public');
+        'objetivos_ods' => 'nullable|array',
+        'objetivos_ods.*' => 'integer|exists:objetivos_ods,id',
 
-            $data['archivo_nombre'] = $archivo->getClientOriginalName();
-            $data['archivo_path'] = $path;
-            $data['archivo_tipo'] = $archivo->getClientOriginalExtension();
-        }
+        'politica_publica' => 'nullable|max:255',
+        'meta_nacional' => 'nullable|max:255',
 
-        $plan = PlanInstitucional::create($data);
+        'responsable' => 'nullable|max:255',
+        'cargo_responsable' => 'nullable|max:255',
+        'correo_responsable' => 'nullable|email|max:255',
+        'unidad_administrativa' => 'nullable|max:255',
+        'observaciones' => 'nullable',
 
-        AuditoriaService::registrar(
-            'CREAR',
-            'Planes Institucionales',
-            'Se registró el plan: ' . $plan->nombre
-        );
+        'archivo' => 'nullable|file|mimes:pdf,xlsx|max:5120',
+    ]);
 
-        return redirect()->route('planes.index')
-            ->with('success', 'Plan institucional registrado correctamente.');
+    unset(
+        $datos['objetivos_pnd'],
+        $datos['objetivos_ods'],
+        $datos['archivo']
+    );
+
+    if ($request->hasFile('archivo')) {
+        $archivo = $request->file('archivo');
+        $ruta = $archivo->store('planes', 'public');
+
+        $datos['archivo_nombre'] = $archivo->getClientOriginalName();
+        $datos['archivo_path'] = $ruta;
+        $datos['archivo_tipo'] = $archivo->getClientOriginalExtension();
     }
+
+    $plan = PlanInstitucional::create($datos);
+
+    $plan->objetivosPnd()->sync(
+        $request->input('objetivos_pnd', [])
+    );
+
+    $plan->objetivosOds()->sync(
+        $request->input('objetivos_ods', [])
+    );
+
+    return redirect()
+        ->route('planes.index')
+        ->with('success', 'Plan institucional registrado correctamente.');
+}
 
     public function show(PlanInstitucional $plane)
     {
@@ -85,61 +123,93 @@ class PlanInstitucionalController extends Controller
     }
 
     public function edit(PlanInstitucional $plane)
-    {
-        $entidades = EntidadPublica::where('estado', true)->get();
+{
+    $plane->load([
+        'objetivosPnd',
+        'objetivosOds',
+    ]);
 
-        return view('planes.edit', [
-            'plan' => $plane,
-            'entidades' => $entidades,
-        ]);
-    }
+    $entidades = EntidadPublica::where('estado', true)
+        ->orderBy('nombre')
+        ->get();
 
-    public function update(Request $request, PlanInstitucional $plane)
-    {
-        $request->validate([
-            'entidad_publica_id' => 'required|exists:entidades_publicas,id',
-            'nombre' => 'required|max:255',
-            'periodo' => 'required|max:20',
-            'descripcion' => 'nullable',
-            'estado' => 'required|max:50',
-            'archivo' => 'nullable|file|mimes:pdf,xlsx|max:5120',
-            'objetivo_pnd' => 'nullable|max:255',
-            'objetivo_ods' => 'nullable|max:255',
-            'politica_publica' => 'nullable|max:255',
-            'meta_nacional' => 'nullable|max:255',
-            'responsable' => 'nullable|max:255',
-            'cargo_responsable' => 'nullable|max:255',
-            'correo_responsable' => 'nullable|email|max:255',
-            'unidad_administrativa' => 'nullable|max:255',
-            'observaciones' => 'nullable',
-        ]);
+    $objetivosPnd = ObjetivoPnd::where('estado', true)
+        ->orderBy('codigo')
+        ->get();
 
-        $data = $request->except('archivo');
+    $objetivosOds = ObjetivoOds::where('estado', true)
+        ->orderBy('codigo')
+        ->get();
 
-        if ($request->hasFile('archivo')) {
-            if ($plane->archivo_path && Storage::disk('public')->exists($plane->archivo_path)) {
-                Storage::disk('public')->delete($plane->archivo_path);
-            }
+    return view('planes.edit', [
+        'plan' => $plane,
+        'entidades' => $entidades,
+        'objetivosPnd' => $objetivosPnd,
+        'objetivosOds' => $objetivosOds,
+    ]);
+}
+public function update(
+    Request $request,
+    PlanInstitucional $plane
+) {
+    $datos = $request->validate([
+        'entidad_publica_id' => 'required|exists:entidades_publicas,id',
+        'nombre' => 'required|max:255',
+        'periodo' => 'required|max:50',
+        'descripcion' => 'nullable',
+        'estado' => 'required|max:50',
 
-            $archivo = $request->file('archivo');
-            $path = $archivo->store('planes', 'public');
+        'objetivos_pnd' => 'nullable|array',
+        'objetivos_pnd.*' => 'integer|exists:objetivos_pnd,id',
 
-            $data['archivo_nombre'] = $archivo->getClientOriginalName();
-            $data['archivo_path'] = $path;
-            $data['archivo_tipo'] = $archivo->getClientOriginalExtension();
+        'objetivos_ods' => 'nullable|array',
+        'objetivos_ods.*' => 'integer|exists:objetivos_ods,id',
+
+        'politica_publica' => 'nullable|max:255',
+        'meta_nacional' => 'nullable|max:255',
+
+        'responsable' => 'nullable|max:255',
+        'cargo_responsable' => 'nullable|max:255',
+        'correo_responsable' => 'nullable|email|max:255',
+        'unidad_administrativa' => 'nullable|max:255',
+        'observaciones' => 'nullable',
+
+        'archivo' => 'nullable|file|mimes:pdf,xlsx|max:5120',
+    ]);
+
+    unset(
+        $datos['objetivos_pnd'],
+        $datos['objetivos_ods'],
+        $datos['archivo']
+    );
+
+    if ($request->hasFile('archivo')) {
+        if ($plane->archivo_path) {
+            Storage::disk('public')->delete($plane->archivo_path);
         }
 
-        $plane->update($data);
+        $archivo = $request->file('archivo');
+        $ruta = $archivo->store('planes', 'public');
 
-        AuditoriaService::registrar(
-            'ACTUALIZAR',
-            'Planes Institucionales',
-            'Se actualizó el plan: ' . $plane->nombre
-        );
-
-        return redirect()->route('planes.index')
-            ->with('success', 'Plan institucional actualizado correctamente.');
+        $datos['archivo_nombre'] = $archivo->getClientOriginalName();
+        $datos['archivo_path'] = $ruta;
+        $datos['archivo_tipo'] = $archivo->getClientOriginalExtension();
     }
+
+    $plane->update($datos);
+
+    $plane->objetivosPnd()->sync(
+        $request->input('objetivos_pnd', [])
+    );
+
+    $plane->objetivosOds()->sync(
+        $request->input('objetivos_ods', [])
+    );
+
+    return redirect()
+        ->route('planes.index')
+        ->with('success', 'Plan institucional actualizado correctamente.');
+}
 
     public function destroy(PlanInstitucional $plane)
     {
@@ -160,4 +230,25 @@ class PlanInstitucionalController extends Controller
         return redirect()->route('planes.index')
             ->with('success', 'Plan institucional eliminado correctamente.');
     }
+    public function create()
+{
+    $entidades = EntidadPublica::where('estado', true)
+        ->orderBy('nombre')
+        ->get();
+
+    $objetivosPnd = ObjetivoPnd::where('estado', true)
+        ->orderBy('codigo')
+        ->get();
+
+    $objetivosOds = ObjetivoOds::where('estado', true)
+        ->orderBy('codigo')
+        ->get();
+
+    return view('planes.create', compact(
+        'entidades',
+        'objetivosPnd',
+        'objetivosOds'
+    ));
 }
+       }
+

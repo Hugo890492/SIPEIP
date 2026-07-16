@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\PlanInstitucional;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Seguimiento extends Model
 {
@@ -14,16 +14,15 @@ class Seguimiento extends Model
         'fecha_reporte',
         'avance_fisico',
         'avance_financiero',
-        'observaciones',
         'riesgo',
         'estado',
+        'observaciones',
+
         'periodo_evaluado',
         'resultado_obtenido',
         'analisis_tecnico',
-
         'nivel_alerta',
         'causa_desviacion',
-
         'accion_correctiva',
         'fecha_compromiso',
 
@@ -32,8 +31,18 @@ class Seguimiento extends Model
         'correo_responsable',
     ];
 
-    public function plan()
+    protected $casts = [
+        'fecha_reporte' => 'date',
+        'fecha_compromiso' => 'date',
+        'avance_fisico' => 'float',
+        'avance_financiero' => 'float',
+    ];
+
+    public function plan(): BelongsTo
     {
-        return $this->belongsTo(PlanInstitucional::class, 'plan_institucional_id');
+        return $this->belongsTo(
+            PlanInstitucional::class,
+            'plan_institucional_id'
+        );
     }
 }
