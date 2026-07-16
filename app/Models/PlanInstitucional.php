@@ -32,6 +32,12 @@ class PlanInstitucional extends Model
         'archivo_tipo',
     ];
 
+    /*
+    |--------------------------------------------------------------------------
+    | Entidad pública propietaria del plan
+    |--------------------------------------------------------------------------
+    */
+
     public function entidad(): BelongsTo
     {
         return $this->belongsTo(
@@ -39,6 +45,12 @@ class PlanInstitucional extends Model
             'entidad_publica_id'
         );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Objetivos del Plan Nacional de Desarrollo
+    |--------------------------------------------------------------------------
+    */
 
     public function objetivosPnd(): BelongsToMany
     {
@@ -50,6 +62,12 @@ class PlanInstitucional extends Model
         )->withTimestamps();
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Objetivos de Desarrollo Sostenible
+    |--------------------------------------------------------------------------
+    */
+
     public function objetivosOds(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -60,13 +78,30 @@ class PlanInstitucional extends Model
         )->withTimestamps();
     }
 
-    public function indicadores(): HasMany
+    /*
+    |--------------------------------------------------------------------------
+    | Indicadores relacionados
+    |--------------------------------------------------------------------------
+    | Un plan puede tener varios indicadores y un indicador puede estar
+    | relacionado con varios planes.
+    */
+
+    public function indicadores(): BelongsToMany
     {
-        return $this->hasMany(
+        return $this->belongsToMany(
             Indicador::class,
-            'plan_institucional_id'
-        );
+            'indicador_plan',
+            'plan_institucional_id',
+            'indicador_id'
+        )->withTimestamps();
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Seguimientos del plan
+    |--------------------------------------------------------------------------
+    | Cada seguimiento sigue perteneciendo a un solo plan institucional.
+    */
 
     public function seguimientos(): HasMany
     {

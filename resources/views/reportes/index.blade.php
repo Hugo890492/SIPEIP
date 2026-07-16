@@ -1,58 +1,31 @@
 @extends('layouts.app')
 
 @section('content')
+<div class="mb-4">
+    <h2 class="mb-0">Reportes Institucionales</h2>
+    <small class="text-muted">Exportación consolidada de planes, indicadores, seguimientos y auditoría.</small>
+</div>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="mb-0">Reportes del SIPeIP</h2>
-        <small class="text-muted">Exportación institucional en formato PDF y Excel.</small>
-    </div>
+<div class="row mb-4">
+    @foreach([
+        ['Entidades', $totalEntidades ?? 0], ['Planes', $totalPlanes ?? 0],
+        ['Indicadores', $totalIndicadores ?? 0], ['Seguimientos', $totalSeguimientos ?? 0],
+        ['Auditorías', $totalAuditorias ?? 0]
+    ] as [$titulo, $valor])
+        <div class="col"><div class="card h-100"><div class="card-header">{{ $titulo }}</div><div class="card-body"><h3>{{ $valor }}</h3></div></div></div>
+    @endforeach
 </div>
 
 <div class="row">
-    <div class="col-md-6 mb-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white"><strong>Planes Institucionales</strong></div>
-            <div class="card-body">
-                <p>Reporte de planes por entidad, periodo, estado y archivo asociado.</p>
-                <a href="{{ route('reportes.planes.pdf') }}" class="btn btn-danger">Exportar PDF</a>
-                <a href="{{ route('reportes.planes.excel') }}" class="btn btn-success">Exportar Excel</a>
-            </div>
+    @foreach([
+        ['Planes Institucionales','Reporte por entidad, periodo, PND, ODS y estado.','reportes.planes.pdf'],
+        ['Indicadores Estratégicos','Metas, valores actuales, cumplimiento y alineación.','reportes.indicadores.pdf'],
+        ['Seguimiento Institucional','Avance físico, financiero, riesgos y acciones correctivas.','reportes.seguimientos.pdf'],
+        ['Auditoría','Trazabilidad de usuarios, acciones, módulos e IP.','reportes.auditorias.pdf']
+    ] as [$titulo,$descripcion,$ruta])
+        <div class="col-md-6 mb-3">
+            <div class="card h-100"><div class="card-header"><strong>{{ $titulo }}</strong></div><div class="card-body"><p>{{ $descripcion }}</p><a href="{{ route($ruta) }}" class="btn btn-danger">Exportar PDF</a></div></div>
         </div>
-    </div>
-
-    <div class="col-md-6 mb-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white"><strong>Indicadores</strong></div>
-            <div class="card-body">
-                <p>Reporte de metas, línea base, valores actuales y cumplimiento.</p>
-                <a href="{{ route('reportes.indicadores.pdf') }}" class="btn btn-danger">Exportar PDF</a>
-                <a href="{{ route('reportes.indicadores.excel') }}" class="btn btn-success">Exportar Excel</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6 mb-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white"><strong>Seguimiento</strong></div>
-            <div class="card-body">
-                <p>Reporte de avances físicos, financieros, riesgos y estados.</p>
-                <a href="{{ route('reportes.seguimientos.pdf') }}" class="btn btn-danger">Exportar PDF</a>
-                <a href="{{ route('reportes.seguimientos.excel') }}" class="btn btn-success">Exportar Excel</a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-6 mb-3">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-white"><strong>Auditoría</strong></div>
-            <div class="card-body">
-                <p>Reporte de trazabilidad de operaciones realizadas en el sistema.</p>
-                <a href="{{ route('reportes.auditorias.pdf') }}" class="btn btn-danger">Exportar PDF</a>
-                <a href="{{ route('reportes.auditorias.excel') }}" class="btn btn-success">Exportar Excel</a>
-            </div>
-        </div>
-    </div>
+    @endforeach
 </div>
-
 @endsection

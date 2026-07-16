@@ -18,29 +18,36 @@ class IndicadorController extends Controller
         $ods = $request->get('objetivo_ods');
 
         $query = Indicador::with([
-            'plan',
-            'plan.objetivosPnd',
-            'plan.objetivosOds',
-        ])
-        ->when($buscar, function ($query, $buscar) {
+    'planes.entidad',
+    'objetivosPnd',
+    'objetivosOds',
+])
+->when($buscar, function ($query, $buscar) {
             $query->where(function ($q) use ($buscar) {
                 $q->where('codigo', 'like', "%{$buscar}%")
                     ->orWhere('nombre', 'like', "%{$buscar}%")
                     ->orWhere('responsable', 'like', "%{$buscar}%")
-                    ->orWhere('objetivo_pnd', 'like', "%{$buscar}%")
-                    ->orWhere('objetivo_ods', 'like', "%{$buscar}%")
-                    ->orWhereHas('plan', function ($planQuery) use ($buscar) {
+
+                    ->orWhereHas('planes', function ($planQuery) use ($buscar) {
                         $planQuery->where('nombre', 'like', "%{$buscar}%");
                     })
-                    ->orWhereHas('plan.objetivosPnd', function ($pndQuery) use ($buscar) {
+
+                    ->orWhereHas('planes.entidad', function ($entidadQuery) use ($buscar) {
+                        $entidadQuery->where('nombre', 'like', "%{$buscar}%");
+                    })
+
+                    ->orWhereHas('objetivosPnd', function ($pndQuery) use ($buscar) {
                         $pndQuery->where(function ($subquery) use ($buscar) {
-                            $subquery->where('codigo', 'like', "%{$buscar}%")
+                            $subquery
+                                ->where('codigo', 'like', "%{$buscar}%")
                                 ->orWhere('nombre', 'like', "%{$buscar}%");
                         });
                     })
-                    ->orWhereHas('plan.objetivosOds', function ($odsQuery) use ($buscar) {
+
+                    ->orWhereHas('objetivosOds', function ($odsQuery) use ($buscar) {
                         $odsQuery->where(function ($subquery) use ($buscar) {
-                            $subquery->where('codigo', 'like', "%{$buscar}%")
+                            $subquery
+                                ->where('codigo', 'like', "%{$buscar}%")
                                 ->orWhere('nombre', 'like', "%{$buscar}%");
                         });
                     });
@@ -50,254 +57,222 @@ class IndicadorController extends Controller
             $query->where('tipo_indicador', $tipo);
         })
         ->when($pnd, function ($query, $pnd) {
-            $query->whereHas('plan.objetivosPnd', function ($pndQuery) use ($pnd) {
+            $query->whereHas('objetivosPnd', function ($pndQuery) use ($pnd) {
                 $pndQuery->where('objetivos_pnd.id', $pnd);
             });
         })
         ->when($ods, function ($query, $ods) {
-            $query->whereHas('plan.objetivosOds', function ($odsQuery) use ($ods) {
+            $query->whereHas('objetivosOds', function ($odsQuery) use ($ods) {
                 $odsQuery->where('objetivos_ods.id', $ods);
             });
         });
 
-        $todosLosIndicadores = Indicador::all();
+        $todos = Indicador::all();
+        $totalIndicadores = $todos->count();
+        $cumplidos = $todos->filter(fn ($i) => $i->estadoCumplimiento() === 'Cumplido')->count();
+        $enSeguimiento = $todos->filter(fn ($i) => $i->estadoCumplimiento() === 'En seguimiento')->count();
+        $criticos = $todos->filter(fn ($i) => $i->estadoCumplimiento() === 'Crítico')->count();
 
-        $totalIndicadores = $todosLosIndicadores->count();
-
-        $cumplidos = $todosLosIndicadores
-            ->filter(function ($indicador) {
-                return $indicador->estadoCumplimiento() === 'Cumplido';
-            })
-            ->count();
-
-        $enSeguimiento = $todosLosIndicadores
-            ->filter(function ($indicador) {
-                return $indicador->estadoCumplimiento() === 'En seguimiento';
-            })
-            ->count();
-
-        $criticos = $todosLosIndicadores
-            ->filter(function ($indicador) {
-                return $indicador->estadoCumplimiento() === 'Crítico';
-            })
-            ->count();
-
-        $indicadores = $query
-            ->orderBy('id', 'desc')
-            ->paginate(10)
-            ->withQueryString();
-
-        $objetivosPnd = ObjetivoPnd::where('estado', true)
-            ->orderBy('codigo')
-            ->get();
-
-        $objetivosOds = ObjetivoOds::where('estado', true)
-            ->orderBy('codigo')
-            ->get();
+        $indicadores = $query->orderByDesc('id')->paginate(10)->withQueryString();
+        $objetivosPnd = ObjetivoPnd::where('estado', true)->orderBy('codigo')->get();
+        $objetivosOds = ObjetivoOds::where('estado', true)->orderBy('codigo')->get();
 
         return view('indicadores.index', compact(
-            'indicadores',
-            'buscar',
-            'tipo',
-            'pnd',
-            'ods',
-            'totalIndicadores',
-            'cumplidos',
-            'enSeguimiento',
-            'criticos',
-            'objetivosPnd',
-            'objetivosOds'
+            'indicadores', 'buscar', 'tipo', 'pnd', 'ods',
+            'totalIndicadores', 'cumplidos', 'enSeguimiento', 'criticos',
+            'objetivosPnd', 'objetivosOds'
         ));
     }
 
     public function create()
-    {
-        $planes = PlanInstitucional::with([
-            'objetivosPnd',
-            'objetivosOds',
-        ])
-        ->orderBy('nombre')
-        ->get();
+            {
+            $planes = PlanInstitucional::with([
+                'entidad',
+                'objetivosPnd',
+                'objetivosOds',
+            ])
+            ->orderBy('nombre')
+            ->get();
 
-        return view('indicadores.create', compact('planes'));
-    }
+            $objetivosPnd = ObjetivoPnd::where('estado', true)
+                ->orderBy('codigo')
+                ->get();
+
+            $objetivosOds = ObjetivoOds::where('estado', true)
+                ->orderBy('codigo')
+                ->get();
+
+            return view('indicadores.create', compact(
+                'planes',
+                'objetivosPnd',
+                'objetivosOds'
+            ));
+        }
 
     public function store(Request $request)
-    {
-        $datos = $request->validate([
-            'plan_institucional_id' => [
-                'required',
-                'exists:planes_institucionales,id',
-            ],
-            'codigo' => [
-                'required',
-                'max:50',
-                'unique:indicadores,codigo',
-            ],
-            'nombre' => [
-                'required',
-                'max:255',
-            ],
-            'objetivo_pnd' => [
-                'nullable',
-                'max:255',
-            ],
-            'objetivo_ods' => [
-                'nullable',
-                'max:255',
-            ],
-            'tipo_indicador' => [
-                'nullable',
-                'max:100',
-            ],
-            'linea_base' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-            'meta' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-            'valor_actual' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-            'unidad_medida' => [
-                'nullable',
-                'max:50',
-            ],
-            'periodicidad' => [
-                'nullable',
-                'max:50',
-            ],
-            'responsable' => [
-                'nullable',
-                'max:255',
-            ],
-            'estado' => [
-                'required',
-                'boolean',
-            ],
-        ]);
+{
+    $datos = $request->validate([
+        'codigo' => 'required|max:50|unique:indicadores,codigo',
+        'nombre' => 'required|max:255',
+        'tipo_indicador' => 'nullable|max:100',
+        'linea_base' => 'required|numeric|min:0',
+        'meta' => 'required|numeric|min:0',
+        'valor_actual' => 'required|numeric|min:0',
+        'unidad_medida' => 'nullable|max:50',
+        'periodicidad' => 'nullable|max:50',
+        'responsable' => 'nullable|max:255',
+        'estado' => 'required|boolean',
 
-        Indicador::create($datos);
+        'planes' => 'nullable|array',
+        'planes.*' => 'integer|exists:planes_institucionales,id',
 
-        return redirect()
-            ->route('indicadores.index')
-            ->with('success', 'Indicador registrado correctamente.');
-    }
+        'objetivos_pnd' => 'nullable|array',
+        'objetivos_pnd.*' => 'integer|exists:objetivos_pnd,id',
+
+        'objetivos_ods' => 'nullable|array',
+        'objetivos_ods.*' => 'integer|exists:objetivos_ods,id',
+    ]);
+
+    unset(
+        $datos['planes'],
+        $datos['objetivos_pnd'],
+        $datos['objetivos_ods']
+    );
+
+    $indicador = Indicador::create($datos);
+
+    $indicador->planes()->sync(
+        $request->input('planes', [])
+    );
+
+    $indicador->objetivosPnd()->sync(
+        $request->input('objetivos_pnd', [])
+    );
+
+    $indicador->objetivosOds()->sync(
+        $request->input('objetivos_ods', [])
+    );
+
+    return redirect()
+        ->route('indicadores.index')
+        ->with('success', 'Indicador registrado correctamente.');
+}
 
     public function show(Indicador $indicadore)
-    {
-        $indicadore->load([
-            'plan',
-            'plan.objetivosPnd',
-            'plan.objetivosOds',
-        ]);
+{
+    $indicadore->load([
+        'planes.entidad',
+        'objetivosPnd',
+        'objetivosOds',
+    ]);
 
-        return view('indicadores.show', [
-            'indicador' => $indicadore,
-        ]);
-    }
+    return view('indicadores.show', [
+        'indicador' => $indicadore,
+    ]);
+}
 
     public function edit(Indicador $indicadore)
-    {
-        $planes = PlanInstitucional::with([
-            'objetivosPnd',
-            'objetivosOds',
-        ])
-        ->orderBy('nombre')
+{
+    $indicadore->load([
+        'planes.entidad',
+        'objetivosPnd',
+        'objetivosOds',
+    ]);
+
+    $planes = PlanInstitucional::with([
+        'entidad',
+        'objetivosPnd',
+        'objetivosOds',
+    ])
+    ->orderBy('nombre')
+    ->get();
+
+    $objetivosPnd = ObjetivoPnd::where('estado', true)
+        ->orderBy('codigo')
         ->get();
 
-        $indicadore->load([
-            'plan',
-            'plan.objetivosPnd',
-            'plan.objetivosOds',
-        ]);
+    $objetivosOds = ObjetivoOds::where('estado', true)
+        ->orderBy('codigo')
+        ->get();
 
-        return view('indicadores.edit', [
-            'indicador' => $indicadore,
-            'planes' => $planes,
-        ]);
-    }
+    return view('indicadores.edit', [
+        'indicador' => $indicadore,
+        'planes' => $planes,
+        'objetivosPnd' => $objetivosPnd,
+        'objetivosOds' => $objetivosOds,
+    ]);
+}
 
     public function update(Request $request, Indicador $indicadore)
-    {
-        $datos = $request->validate([
-            'plan_institucional_id' => [
-                'required',
-                'exists:planes_institucionales,id',
-            ],
-            'codigo' => [
-                'required',
-                'max:50',
-                'unique:indicadores,codigo,' . $indicadore->id,
-            ],
-            'nombre' => [
-                'required',
-                'max:255',
-            ],
-            'objetivo_pnd' => [
-                'nullable',
-                'max:255',
-            ],
-            'objetivo_ods' => [
-                'nullable',
-                'max:255',
-            ],
-            'tipo_indicador' => [
-                'nullable',
-                'max:100',
-            ],
-            'linea_base' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-            'meta' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-            'valor_actual' => [
-                'required',
-                'numeric',
-                'min:0',
-            ],
-            'unidad_medida' => [
-                'nullable',
-                'max:50',
-            ],
-            'periodicidad' => [
-                'nullable',
-                'max:50',
-            ],
-            'responsable' => [
-                'nullable',
-                'max:255',
-            ],
-            'estado' => [
-                'required',
-                'boolean',
-            ],
-        ]);
+{
+    $datos = $request->validate([
+        'codigo' => 'required|max:50|unique:indicadores,codigo,' . $indicadore->id,
+        'nombre' => 'required|max:255',
+        'tipo_indicador' => 'nullable|max:100',
+        'linea_base' => 'required|numeric|min:0',
+        'meta' => 'required|numeric|min:0',
+        'valor_actual' => 'required|numeric|min:0',
+        'unidad_medida' => 'nullable|max:50',
+        'periodicidad' => 'nullable|max:50',
+        'responsable' => 'nullable|max:255',
+        'estado' => 'required|boolean',
 
-        $indicadore->update($datos);
+        'planes' => 'nullable|array',
+        'planes.*' => 'integer|exists:planes_institucionales,id',
 
-        return redirect()
-            ->route('indicadores.index')
-            ->with('success', 'Indicador actualizado correctamente.');
-    }
+        'objetivos_pnd' => 'nullable|array',
+        'objetivos_pnd.*' => 'integer|exists:objetivos_pnd,id',
+
+        'objetivos_ods' => 'nullable|array',
+        'objetivos_ods.*' => 'integer|exists:objetivos_ods,id',
+    ]);
+
+    unset(
+        $datos['planes'],
+        $datos['objetivos_pnd'],
+        $datos['objetivos_ods']
+    );
+
+    $indicadore->update($datos);
+
+    $indicadore->planes()->sync(
+        $request->input('planes', [])
+    );
+
+    $indicadore->objetivosPnd()->sync(
+        $request->input('objetivos_pnd', [])
+    );
+
+    $indicadore->objetivosOds()->sync(
+        $request->input('objetivos_ods', [])
+    );
+
+    return redirect()
+        ->route('indicadores.index')
+        ->with('success', 'Indicador actualizado correctamente.');
+}
 
     public function destroy(Indicador $indicadore)
     {
         $indicadore->delete();
-
-        return redirect()
-            ->route('indicadores.index')
+        return redirect()->route('indicadores.index')
             ->with('success', 'Indicador eliminado correctamente.');
+    }
+
+    private function validar(Request $request, ?int $id = null): array
+    {
+        return $request->validate([
+            'plan_institucional_id' => 'required|exists:planes_institucionales,id',
+            'codigo' => 'required|max:50|unique:indicadores,codigo' . ($id ? ',' . $id : ''),
+            'nombre' => 'required|max:255',
+            'tipo_indicador' => 'nullable|max:100',
+            'linea_base' => 'required|numeric|min:0',
+            'meta' => 'required|numeric|min:0',
+            'valor_actual' => 'required|numeric|min:0',
+            'unidad_medida' => 'nullable|max:50',
+            'periodicidad' => 'nullable|max:50',
+            'responsable' => 'nullable|max:255',
+            'estado' => 'required|boolean',
+        ]);
     }
 }

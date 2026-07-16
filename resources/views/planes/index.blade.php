@@ -7,7 +7,28 @@
         <h2 class="mb-0">Gestión de Planes Institucionales</h2>
         <small class="text-muted">RF-03: Registro, consulta, edición, carga documental y control de estado.</small>
     </div>
-    <a href="{{ route('planes.create') }}" class="btn btn-primary">Nuevo Plan</a>
+    <td>
+    <a
+        href="{{ route('planes.show', $plan) }}"
+        class="btn btn-sm btn-secondary">
+
+        Ver
+    </a>
+
+    <a
+        href="{{ route('planes.edit', $plan) }}"
+        class="btn btn-sm btn-warning">
+
+        Editar
+    </a>
+
+    <a
+        href="{{ route('planes.pdf', $plan) }}"
+        class="btn btn-sm btn-danger">
+
+        PDF
+    </a>
+</td>
 </div>
 
 @if(session('success'))
@@ -18,15 +39,15 @@
     <div class="card-body">
         <form method="GET" action="{{ route('planes.index') }}" class="row g-2">
             <div class="col-md-6">
-                <input type="text" name="buscar" class="form-control" placeholder="Buscar por nombre o periodo" value="{{ $buscar }}">
+                <input type="text" name="buscar" class="form-control" placeholder="Buscar por nombre o periodo" value="{{ $buscar ?? '' }}">
             </div>
             <div class="col-md-4">
                 <select name="estado" class="form-select">
                     <option value="">Todos los estados</option>
-                    <option value="Borrador" {{ $estado == 'Borrador' ? 'selected' : '' }}>Borrador</option>
-                    <option value="En revisión" {{ $estado == 'En revisión' ? 'selected' : '' }}>En revisión</option>
-                    <option value="Aprobado" {{ $estado == 'Aprobado' ? 'selected' : '' }}>Aprobado</option>
-                    <option value="Observado" {{ $estado == 'Observado' ? 'selected' : '' }}>Observado</option>
+                    <option value="Borrador" {{ ($estado ?? '') == 'Borrador' ? 'selected' : '' }}>>Borrador</option>
+                    <option value="En revisión" {{ ($estado ?? '') == 'En revisión' ? 'selected' : '' }}>En revisión</option>
+                    <option value="Aprobado" {{ ($estado ?? '') == 'Aprobado' ? 'selected' : '' }}>Aprobado</option>
+                    <option value="Observado" {{ ($estado ?? '') == 'Observado' ? 'selected' : '' }}>Observado</option>
                 </select>
             </div>
             <div class="col-md-2 d-grid">

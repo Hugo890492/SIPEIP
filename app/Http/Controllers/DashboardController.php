@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Rol;
-use App\Models\EntidadPublica;
-use App\Models\PlanInstitucional;
-use App\Models\Indicador;
-use App\Models\Seguimiento;
 use App\Models\Auditoria;
-use App\Services\AuditoriaService;
+use App\Models\EntidadPublica;
+use App\Models\Indicador;
+use App\Models\PlanInstitucional;
+use App\Models\Rol;
+use App\Models\Seguimiento;
+use App\Models\User;
+
 class DashboardController extends Controller
 {
     public function index()
@@ -23,18 +23,28 @@ class DashboardController extends Controller
             'seguimientos' => Seguimiento::count(),
             'auditorias' => Auditoria::count(),
 
-            'ultimosPlanes' => PlanInstitucional::with('entidad')
-                ->orderBy('id', 'desc')
+            'ultimosPlanes' => PlanInstitucional::with([
+                    'entidad',
+                    'objetivosPnd',
+                    'objetivosOds',
+                ])
+                ->orderByDesc('id')
                 ->take(5)
                 ->get(),
 
-            'ultimosIndicadores' => Indicador::with('plan')
-                ->orderBy('id', 'desc')
+            'ultimosIndicadores' => Indicador::with([
+                    'planes.entidad',
+                    'objetivosPnd',
+                    'objetivosOds',
+                ])
+                ->orderByDesc('id')
                 ->take(5)
                 ->get(),
 
-            'ultimosSeguimientos' => Seguimiento::with('plan')
-                ->orderBy('id', 'desc')
+            'ultimosSeguimientos' => Seguimiento::with([
+                    'plan.entidad',
+                ])
+                ->orderByDesc('id')
                 ->take(5)
                 ->get(),
         ]);

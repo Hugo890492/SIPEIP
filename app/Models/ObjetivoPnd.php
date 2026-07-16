@@ -29,4 +29,13 @@ class ObjetivoPnd extends Model
             'plan_institucional_id'
         )->withTimestamps();
     }
+    public function indicadores()
+{
+    return $this->belongsToMany(
+        Indicador::class,
+        'indicador_objetivo_pnd',
+        'objetivo_pnd_id',
+        'indicador_id'
+    )->withTimestamps();
+}
 }

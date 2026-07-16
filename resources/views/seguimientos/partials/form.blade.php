@@ -3,7 +3,7 @@
     <select name="plan_institucional_id" class="form-select">
         <option value="">Seleccione un plan</option>
         @foreach($planes as $plan)
-            <option value="{{ $plan->id }}" {{ old('plan_institucional_id', $seguimiento->plan_institucional_id ?? '') == $plan->id ? 'selected' : '' }}>
+            <option value="{{ $plan->id }}" {{ old('plan_institucional_id', $seguimiento->planes_institucional_id ?? '') == $plan->id ? 'selected' : '' }}>
                 {{ $plan->nombre }}
             </option>
         @endforeach

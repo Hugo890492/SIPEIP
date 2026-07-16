@@ -45,6 +45,12 @@ Route::middleware('auth')->group(function () {
         EntidadPublicaController::class
     );
 
+Route::get(
+    '/planes/{plane}/pdf',
+    [PlanInstitucionalController::class, 'descargarPdf']
+)->name('planes.pdf');
+
+Route::resource('planes', PlanInstitucionalController::class);
 
     Route::resource(
         'planes',

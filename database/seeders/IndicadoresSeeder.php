@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Indicador;
+use App\Models\ObjetivoOds;
+use App\Models\ObjetivoPnd;
 use App\Models\PlanInstitucional;
+use Illuminate\Database\Seeder;
 
 class IndicadoresSeeder extends Seeder
 {
@@ -12,11 +14,8 @@ class IndicadoresSeeder extends Seeder
     {
         $indicadores = [
             [
-                'plan' => 'Plan Estratégico Institucional de Educación',
                 'codigo' => 'IND-EDU-001',
                 'nombre' => 'Tasa de permanencia escolar',
-                'objetivo_pnd' => 'PND-03 Educación, salud y bienestar',
-                'objetivo_ods' => 'ODS-04 Educación de calidad',
                 'tipo_indicador' => 'Impacto',
                 'linea_base' => 80,
                 'meta' => 95,
@@ -25,13 +24,24 @@ class IndicadoresSeeder extends Seeder
                 'periodicidad' => 'Anual',
                 'responsable' => 'Dirección de Planificación Educativa',
                 'estado' => true,
+
+                'planes' => [
+                    'Plan Estratégico Institucional de Educación',
+                ],
+
+                'pnd' => [
+                    'PND-03',
+                ],
+
+                'ods' => [
+                    'ODS-04',
+                    'ODS-10',
+                ],
             ],
+
             [
-                'plan' => 'Plan Estratégico Institucional de Salud Pública',
                 'codigo' => 'IND-SAL-001',
                 'nombre' => 'Cobertura de atención primaria de salud',
-                'objetivo_pnd' => 'PND-03 Educación, salud y bienestar',
-                'objetivo_ods' => 'ODS-03 Salud y bienestar',
                 'tipo_indicador' => 'Resultado',
                 'linea_base' => 70,
                 'meta' => 90,
@@ -40,13 +50,23 @@ class IndicadoresSeeder extends Seeder
                 'periodicidad' => 'Semestral',
                 'responsable' => 'Coordinación Nacional de Salud',
                 'estado' => true,
+
+                'planes' => [
+                    'Plan Estratégico Institucional de Salud Pública',
+                ],
+
+                'pnd' => [
+                    'PND-03',
+                ],
+
+                'ods' => [
+                    'ODS-03',
+                ],
             ],
+
             [
-                'plan' => 'Plan de Fortalecimiento de Finanzas Públicas',
                 'codigo' => 'IND-FIN-001',
                 'nombre' => 'Ejecución presupuestaria institucional',
-                'objetivo_pnd' => 'PND-09 Planificación, inversión pública y sostenibilidad fiscal',
-                'objetivo_ods' => 'ODS-16 Paz, justicia e instituciones sólidas',
                 'tipo_indicador' => 'Gestión',
                 'linea_base' => 65,
                 'meta' => 95,
@@ -55,13 +75,26 @@ class IndicadoresSeeder extends Seeder
                 'periodicidad' => 'Trimestral',
                 'responsable' => 'Dirección Financiera',
                 'estado' => true,
+
+                'planes' => [
+                    'Plan de Fortalecimiento de Finanzas Públicas',
+                    'Plan Nacional de Planificación Estratégica',
+                ],
+
+                'pnd' => [
+                    'PND-08',
+                    'PND-09',
+                ],
+
+                'ods' => [
+                    'ODS-16',
+                    'ODS-17',
+                ],
             ],
+
             [
-                'plan' => 'Plan Nacional de Infraestructura y Movilidad',
                 'codigo' => 'IND-TRA-001',
                 'nombre' => 'Kilómetros de infraestructura vial intervenida',
-                'objetivo_pnd' => 'PND-05 Infraestructura, movilidad y conectividad',
-                'objetivo_ods' => 'ODS-09 Industria, innovación e infraestructura',
                 'tipo_indicador' => 'Resultado',
                 'linea_base' => 120,
                 'meta' => 300,
@@ -70,13 +103,24 @@ class IndicadoresSeeder extends Seeder
                 'periodicidad' => 'Trimestral',
                 'responsable' => 'Subsecretaría de Infraestructura',
                 'estado' => true,
+
+                'planes' => [
+                    'Plan Nacional de Infraestructura y Movilidad',
+                ],
+
+                'pnd' => [
+                    'PND-05',
+                ],
+
+                'ods' => [
+                    'ODS-09',
+                    'ODS-11',
+                ],
             ],
+
             [
-                'plan' => 'Plan de Gestión Ambiental Sostenible',
                 'codigo' => 'IND-AMB-001',
                 'nombre' => 'Áreas protegidas con acciones de conservación',
-                'objetivo_pnd' => 'PND-06 Transición ecológica y gestión ambiental',
-                'objetivo_ods' => 'ODS-15 Vida de ecosistemas terrestres',
                 'tipo_indicador' => 'Impacto',
                 'linea_base' => 45,
                 'meta' => 80,
@@ -85,13 +129,25 @@ class IndicadoresSeeder extends Seeder
                 'periodicidad' => 'Anual',
                 'responsable' => 'Dirección de Gestión Ambiental',
                 'estado' => true,
+
+                'planes' => [
+                    'Plan de Gestión Ambiental Sostenible',
+                ],
+
+                'pnd' => [
+                    'PND-06',
+                    'PND-07',
+                ],
+
+                'ods' => [
+                    'ODS-13',
+                    'ODS-15',
+                ],
             ],
+
             [
-                'plan' => 'Plan Nacional de Inclusión Social',
                 'codigo' => 'IND-SOC-001',
                 'nombre' => 'Cobertura de programas de protección social',
-                'objetivo_pnd' => 'PND-02 Desarrollo social y reducción de desigualdades',
-                'objetivo_ods' => 'ODS-01 Fin de la pobreza',
                 'tipo_indicador' => 'Impacto',
                 'linea_base' => 60,
                 'meta' => 90,
@@ -100,13 +156,24 @@ class IndicadoresSeeder extends Seeder
                 'periodicidad' => 'Semestral',
                 'responsable' => 'Coordinación de Inclusión Social',
                 'estado' => true,
+
+                'planes' => [
+                    'Plan Nacional de Inclusión Social',
+                ],
+
+                'pnd' => [
+                    'PND-02',
+                ],
+
+                'ods' => [
+                    'ODS-01',
+                    'ODS-10',
+                ],
             ],
+
             [
-                'plan' => 'Plan de Desarrollo Agroproductivo',
                 'codigo' => 'IND-AGR-001',
                 'nombre' => 'Productividad agrícola sostenible incrementada',
-                'objetivo_pnd' => 'PND-04 Reactivación económica y empleo',
-                'objetivo_ods' => 'ODS-02 Hambre cero',
                 'tipo_indicador' => 'Resultado',
                 'linea_base' => 50,
                 'meta' => 85,
@@ -115,13 +182,26 @@ class IndicadoresSeeder extends Seeder
                 'periodicidad' => 'Anual',
                 'responsable' => 'Dirección Agroproductiva',
                 'estado' => true,
+
+                'planes' => [
+                    'Plan de Desarrollo Agroproductivo',
+                ],
+
+                'pnd' => [
+                    'PND-04',
+                    'PND-06',
+                ],
+
+                'ods' => [
+                    'ODS-02',
+                    'ODS-08',
+                    'ODS-12',
+                ],
             ],
+
             [
-                'plan' => 'Plan Ecuador Digital',
                 'codigo' => 'IND-TIC-001',
                 'nombre' => 'Servicios públicos digitalizados',
-                'objetivo_pnd' => 'PND-05 Infraestructura, movilidad y conectividad',
-                'objetivo_ods' => 'ODS-09 Industria, innovación e infraestructura',
                 'tipo_indicador' => 'Gestión',
                 'linea_base' => 35,
                 'meta' => 80,
@@ -130,13 +210,26 @@ class IndicadoresSeeder extends Seeder
                 'periodicidad' => 'Trimestral',
                 'responsable' => 'Subsecretaría de Gobierno Digital',
                 'estado' => true,
+
+                'planes' => [
+                    'Plan Ecuador Digital',
+                    'Plan Nacional de Conectividad',
+                ],
+
+                'pnd' => [
+                    'PND-05',
+                    'PND-08',
+                ],
+
+                'ods' => [
+                    'ODS-09',
+                    'ODS-16',
+                ],
             ],
+
             [
-                'plan' => 'Plan Nacional de Planificación Estratégica',
                 'codigo' => 'IND-PLAN-001',
                 'nombre' => 'Proyectos de inversión pública evaluados',
-                'objetivo_pnd' => 'PND-09 Planificación, inversión pública y sostenibilidad fiscal',
-                'objetivo_ods' => 'ODS-16 Paz, justicia e instituciones sólidas',
                 'tipo_indicador' => 'Estratégico',
                 'linea_base' => 55,
                 'meta' => 100,
@@ -145,13 +238,26 @@ class IndicadoresSeeder extends Seeder
                 'periodicidad' => 'Trimestral',
                 'responsable' => 'Dirección de Inversión Pública',
                 'estado' => true,
+
+                'planes' => [
+                    'Plan Nacional de Planificación Estratégica',
+                    'Plan de Fortalecimiento de Finanzas Públicas',
+                ],
+
+                'pnd' => [
+                    'PND-08',
+                    'PND-09',
+                ],
+
+                'ods' => [
+                    'ODS-16',
+                    'ODS-17',
+                ],
             ],
+
             [
-                'plan' => 'Plan de Modernización Tributaria',
                 'codigo' => 'IND-TRIB-001',
                 'nombre' => 'Trámites tributarios digitalizados',
-                'objetivo_pnd' => 'PND-08 Institucionalidad, transparencia y eficiencia pública',
-                'objetivo_ods' => 'ODS-16 Paz, justicia e instituciones sólidas',
                 'tipo_indicador' => 'Gestión',
                 'linea_base' => 70,
                 'meta' => 100,
@@ -160,31 +266,80 @@ class IndicadoresSeeder extends Seeder
                 'periodicidad' => 'Semestral',
                 'responsable' => 'Dirección de Modernización Tributaria',
                 'estado' => true,
+
+                'planes' => [
+                    'Plan de Modernización Tributaria',
+                    'Plan Ecuador Digital',
+                ],
+
+                'pnd' => [
+                    'PND-08',
+                    'PND-09',
+                ],
+
+                'ods' => [
+                    'ODS-09',
+                    'ODS-16',
+                ],
             ],
         ];
 
         foreach ($indicadores as $item) {
-            $plan = PlanInstitucional::where('nombre', $item['plan'])->first();
+            $indicador = Indicador::updateOrCreate(
+                [
+                    'codigo' => $item['codigo'],
+                ],
+                [
+                    'nombre' => $item['nombre'],
+                    'tipo_indicador' => $item['tipo_indicador'],
+                    'linea_base' => $item['linea_base'],
+                    'meta' => $item['meta'],
+                    'valor_actual' => $item['valor_actual'],
+                    'unidad_medida' => $item['unidad_medida'],
+                    'periodicidad' => $item['periodicidad'],
+                    'responsable' => $item['responsable'],
+                    'estado' => $item['estado'],
+                ]
+            );
 
-            if ($plan) {
-                Indicador::updateOrCreate(
-                    ['codigo' => $item['codigo']],
-                    [
-                        'plan_institucional_id' => $plan->id,
-                        'objetivo_pnd' => $item['objetivo_pnd'],
-                        'objetivo_ods' => $item['objetivo_ods'],
-                        'tipo_indicador' => $item['tipo_indicador'],
-                        'nombre' => $item['nombre'],
-                        'linea_base' => $item['linea_base'],
-                        'meta' => $item['meta'],
-                        'valor_actual' => $item['valor_actual'],
-                        'unidad_medida' => $item['unidad_medida'],
-                        'periodicidad' => $item['periodicidad'],
-                        'responsable' => $item['responsable'],
-                        'estado' => $item['estado'],
-                    ]
-                );
-            }
+            /*
+            |--------------------------------------------------------------------------
+            | Relacionar planes existentes
+            |--------------------------------------------------------------------------
+            */
+
+            $planesIds = PlanInstitucional::whereIn(
+                'nombre',
+                $item['planes']
+            )->pluck('id')->toArray();
+
+            $indicador->planes()->sync($planesIds);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Relacionar objetivos PND
+            |--------------------------------------------------------------------------
+            */
+
+            $pndIds = ObjetivoPnd::whereIn(
+                'codigo',
+                $item['pnd']
+            )->pluck('id')->toArray();
+
+            $indicador->objetivosPnd()->sync($pndIds);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Relacionar objetivos ODS
+            |--------------------------------------------------------------------------
+            */
+
+            $odsIds = ObjetivoOds::whereIn(
+                'codigo',
+                $item['ods']
+            )->pluck('id')->toArray();
+
+            $indicador->objetivosOds()->sync($odsIds);
         }
     }
 }

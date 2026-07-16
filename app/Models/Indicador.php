@@ -3,19 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\PlanInstitucional;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Indicador extends Model
 {
     protected $table = 'indicadores';
 
     protected $fillable = [
-        'plan_institucional_id',
-        'objetivo_pnd',
-        'objetivo_ods',
-        'tipo_indicador',
         'codigo',
         'nombre',
+        'tipo_indicador',
         'linea_base',
         'meta',
         'valor_actual',
@@ -25,21 +22,56 @@ class Indicador extends Model
         'estado',
     ];
 
-    public function plan()
+    protected $casts = [
+        'linea_base' => 'float',
+        'meta' => 'float',
+        'valor_actual' => 'float',
+        'estado' => 'boolean',
+    ];
+
+    public function planes(): BelongsToMany
     {
-        return $this->belongsTo(PlanInstitucional::class, 'plan_institucional_id');
+        return $this->belongsToMany(
+            PlanInstitucional::class,
+            'indicador_plan',
+            'indicador_id',
+            'plan_institucional_id'
+        )->withTimestamps();
     }
 
-    public function porcentajeCumplimiento()
+    public function objetivosPnd(): BelongsToMany
     {
-        if ($this->meta == 0) {
+        return $this->belongsToMany(
+            ObjetivoPnd::class,
+            'indicador_objetivo_pnd',
+            'indicador_id',
+            'objetivo_pnd_id'
+        )->withTimestamps();
+    }
+
+    public function objetivosOds(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            ObjetivoOds::class,
+            'indicador_objetivo_ods',
+            'indicador_id',
+            'objetivo_ods_id'
+        )->withTimestamps();
+    }
+
+    public function porcentajeCumplimiento(): float
+    {
+        if ((float) $this->meta <= 0) {
             return 0;
         }
 
-        return round(($this->valor_actual / $this->meta) * 100, 2);
+        return round(
+            ((float) $this->valor_actual / (float) $this->meta) * 100,
+            2
+        );
     }
 
-    public function estadoCumplimiento()
+    public function estadoCumplimiento(): string
     {
         $porcentaje = $this->porcentajeCumplimiento();
 
@@ -58,15 +90,39 @@ class Indicador extends Model
         return 'Crítico';
     }
 
-    public function colorCumplimiento()
+    public function colorCumplimiento(): string
     {
-        $estado = $this->estadoCumplimiento();
-
-        return match ($estado) {
+        return match ($this->estadoCumplimiento()) {
             'Cumplido' => 'success',
             'En progreso' => 'primary',
             'En seguimiento' => 'warning',
             default => 'danger',
         };
     }
+            public function sincronizarObjetivosDesdePlanes(): void
+        {
+            $this->load([
+                'planes.objetivosPnd',
+                'planes.objetivosOds',
+            ]);
+
+            $pndIds = $this->planes
+                ->flatMap(function ($plan) {
+                    return $plan->objetivosPnd->pluck('id');
+                })
+                ->unique()
+                ->values()
+                ->toArray();
+
+            $odsIds = $this->planes
+                ->flatMap(function ($plan) {
+                    return $plan->objetivosOds->pluck('id');
+                })
+                ->unique()
+                ->values()
+                ->toArray();
+
+            $this->objetivosPnd()->sync($pndIds);
+            $this->objetivosOds()->sync($odsIds);
+        }
 }

@@ -2,57 +2,21 @@
 
 @section('content')
 
-@php
-    $objetivosPND = [
-        'PND-01 Seguridad integral y paz ciudadana',
-        'PND-02 Desarrollo social y reducción de desigualdades',
-        'PND-03 Educación, salud y bienestar',
-        'PND-04 Reactivación económica y empleo',
-        'PND-05 Infraestructura, movilidad y conectividad',
-        'PND-06 Transición ecológica y gestión ambiental',
-        'PND-07 Desarrollo territorial y gestión de riesgos',
-        'PND-08 Institucionalidad, transparencia y eficiencia pública',
-        'PND-09 Planificación, inversión pública y sostenibilidad fiscal',
-    ];
-
-    $objetivosODS = [
-        'ODS-01 Fin de la pobreza',
-        'ODS-02 Hambre cero',
-        'ODS-03 Salud y bienestar',
-        'ODS-04 Educación de calidad',
-        'ODS-05 Igualdad de género',
-        'ODS-06 Agua limpia y saneamiento',
-        'ODS-07 Energía asequible y no contaminante',
-        'ODS-08 Trabajo decente y crecimiento económico',
-        'ODS-09 Industria, innovación e infraestructura',
-        'ODS-10 Reducción de las desigualdades',
-        'ODS-11 Ciudades y comunidades sostenibles',
-        'ODS-12 Producción y consumo responsables',
-        'ODS-13 Acción por el clima',
-        'ODS-14 Vida submarina',
-        'ODS-15 Vida de ecosistemas terrestres',
-        'ODS-16 Paz, justicia e instituciones sólidas',
-        'ODS-17 Alianzas para lograr los objetivos',
-    ];
-
-    $tiposIndicador = [
-        'Estratégico',
-        'Gestión',
-        'Resultado',
-        'Impacto',
-        'Operativo',
-    ];
-@endphp
-
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h2 class="mb-0">Gestión de Metas e Indicadores Estratégicos</h2>
+        <h2 class="mb-0">
+            Gestión de Metas e Indicadores Estratégicos
+        </h2>
+
         <small class="text-muted">
-            Indicadores vinculados al PND, ODS y planes institucionales.
+            Relación entre indicadores, planes institucionales, PND, ODS y cumplimiento.
         </small>
     </div>
 
-    <a href="{{ route('indicadores.create') }}" class="btn btn-primary">
+    <a
+        href="{{ route('indicadores.create') }}"
+        class="btn btn-primary">
+
         Nuevo Indicador
     </a>
 </div>
@@ -63,72 +27,143 @@
     </div>
 @endif
 
+@if($errors->any())
+    <div class="alert alert-danger">
+        <strong>Se encontraron errores:</strong>
+
+        <ul class="mb-0 mt-2">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
+{{-- =============================================================== --}}
+{{-- RESUMEN DEL MÓDULO --}}
+{{-- =============================================================== --}}
+
 <div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card">
-            <div class="card-header">Indicadores</div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-header">
+                Indicadores
+            </div>
+
             <div class="card-body">
                 <h3>{{ $totalIndicadores ?? 0 }}</h3>
-                <small>Total registrados</small>
+
+                <small class="text-muted">
+                    Total registrados
+                </small>
             </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card">
-            <div class="card-header">Cumplidos</div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-header">
+                Cumplidos
+            </div>
+
             <div class="card-body">
                 <h3>{{ $cumplidos ?? 0 }}</h3>
-                <small>Meta alcanzada</small>
+
+                <small class="text-muted">
+                    Meta alcanzada
+                </small>
             </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card">
-            <div class="card-header">Seguimiento</div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-header">
+                En seguimiento
+            </div>
+
             <div class="card-body">
                 <h3>{{ $enSeguimiento ?? 0 }}</h3>
-                <small>Requieren control</small>
+
+                <small class="text-muted">
+                    Requieren control
+                </small>
             </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card">
-            <div class="card-header">Críticos</div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-header">
+                Críticos
+            </div>
+
             <div class="card-body">
                 <h3>{{ $criticos ?? 0 }}</h3>
-                <small>Bajo cumplimiento</small>
+
+                <small class="text-muted">
+                    Bajo cumplimiento
+                </small>
             </div>
         </div>
     </div>
 </div>
 
+{{-- =============================================================== --}}
+{{-- FILTROS --}}
+{{-- =============================================================== --}}
+
 <div class="card mb-3">
     <div class="card-header">
-        Filtros de búsqueda
+        Filtros de consulta
     </div>
 
     <div class="card-body">
-        <form method="GET" action="{{ route('indicadores.index') }}">
+        <form
+            method="GET"
+            action="{{ route('indicadores.index') }}">
+
             <div class="row g-2">
                 <div class="col-md-4">
-                    <label>Buscar</label>
+                    <label for="buscar" class="form-label">
+                        Buscar
+                    </label>
+
                     <input
                         type="text"
                         name="buscar"
+                        id="buscar"
                         class="form-control"
-                        placeholder="Código, indicador o responsable"
-                        value="{{ request('buscar', $buscar ?? '') }}">
+                        value="{{ request('buscar', $buscar ?? '') }}"
+                        placeholder="Código, indicador, plan, entidad o responsable">
                 </div>
 
                 <div class="col-md-2">
-                    <label>Tipo</label>
-                    <select name="tipo_indicador" class="form-select">
-                        <option value="">Todos</option>
-                        @foreach($tiposIndicador as $tipoItem)
-                            <option value="{{ $tipoItem }}" {{ request('tipo_indicador') == $tipoItem ? 'selected' : '' }}>
+                    <label for="tipo_indicador" class="form-label">
+                        Tipo
+                    </label>
+
+                    <select
+                        name="tipo_indicador"
+                        id="tipo_indicador"
+                        class="form-select">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        @foreach([
+                            'Estratégico',
+                            'Gestión',
+                            'Resultado',
+                            'Impacto',
+                            'Operativo'
+                        ] as $tipoItem)
+
+                            <option
+                                value="{{ $tipoItem }}"
+                                {{ request('tipo_indicador', $tipo ?? '') === $tipoItem ? 'selected' : '' }}>
+
                                 {{ $tipoItem }}
                             </option>
                         @endforeach
@@ -136,36 +171,68 @@
                 </div>
 
                 <div class="col-md-3">
-                    <label>PND</label>
-                    <select name="objetivo_pnd" class="form-select">
-                        <option value="">Todos</option>
-                        @foreach($objetivosPND as $objetivo)
-                            <option value="{{ $objetivo }}" {{ request('objetivo_pnd') == $objetivo ? 'selected' : '' }}>
-                                {{ $objetivo }}
+                    <label for="objetivo_pnd" class="form-label">
+                        Objetivo PND
+                    </label>
+
+                    <select
+                        name="objetivo_pnd"
+                        id="objetivo_pnd"
+                        class="form-select">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        @foreach($objetivosPnd as $objetivo)
+                            <option
+                                value="{{ $objetivo->id }}"
+                                {{ (string) request('objetivo_pnd', $pnd ?? '') === (string) $objetivo->id ? 'selected' : '' }}>
+
+                                {{ $objetivo->codigo }} — {{ $objetivo->nombre }}
                             </option>
                         @endforeach
                     </select>
                 </div>
 
                 <div class="col-md-3">
-                    <label>ODS</label>
-                    <select name="objetivo_ods" class="form-select">
-                        <option value="">Todos</option>
-                        @foreach($objetivosODS as $odsItem)
-                            <option value="{{ $odsItem }}" {{ request('objetivo_ods') == $odsItem ? 'selected' : '' }}>
-                                {{ $odsItem }}
+                    <label for="objetivo_ods" class="form-label">
+                        Objetivo ODS
+                    </label>
+
+                    <select
+                        name="objetivo_ods"
+                        id="objetivo_ods"
+                        class="form-select">
+
+                        <option value="">
+                            Todos
+                        </option>
+
+                        @foreach($objetivosOds as $objetivo)
+                            <option
+                                value="{{ $objetivo->id }}"
+                                {{ (string) request('objetivo_ods', $ods ?? '') === (string) $objetivo->id ? 'selected' : '' }}>
+
+                                {{ $objetivo->codigo }} — {{ $objetivo->nombre }}
                             </option>
                         @endforeach
                     </select>
                 </div>
 
                 <div class="col-md-12 mt-3">
-                    <button class="btn btn-dark">
+                    <button
+                        type="submit"
+                        class="btn btn-dark">
+
                         Buscar
                     </button>
 
-                    <a href="{{ route('indicadores.index') }}" class="btn btn-secondary">
-                        Limpiar
+                    <a
+                        href="{{ route('indicadores.index') }}"
+                        class="btn btn-secondary">
+
+                        Limpiar filtros
                     </a>
                 </div>
             </div>
@@ -173,114 +240,250 @@
     </div>
 </div>
 
+{{-- =============================================================== --}}
+{{-- TABLA DE INDICADORES --}}
+{{-- =============================================================== --}}
+
 <div class="card">
     <div class="card-header">
         Listado de indicadores institucionales
     </div>
 
     <div class="card-body">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Código</th>
-                    <th>Indicador</th>
-                    <th>Plan</th>
-                    <th>Meta</th>
-                    <th>Actual</th>
-                    <th>Cumplimiento</th>
-                    <th width="230">Acciones</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse($indicadores as $indicador)
-                    @php
-                        $cumplimiento = $indicador->porcentajeCumplimiento();
-                        $estado = $indicador->estadoCumplimiento();
-                        $color = $indicador->colorCumplimiento();
-                    @endphp
-
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
                     <tr>
-                        <td>{{ $indicador->codigo }}</td>
+                        <th>Código</th>
+                        <th>Indicador</th>
+                        <th>Planes asociados</th>
+                        <th>Objetivos PND</th>
+                        <th>Objetivos ODS</th>
+                        <th>Meta</th>
+                        <th>Actual</th>
+                        <th>Cumplimiento</th>
+                        <th width="230">Acciones</th>
+                    </tr>
+                </thead>
 
-                        <td>
-                            <strong>{{ $indicador->nombre }}</strong>
+                <tbody>
+                    @forelse($indicadores as $indicador)
+                        @php
+                            $cumplimiento = $indicador->porcentajeCumplimiento();
+                            $estadoCumplimiento = $indicador->estadoCumplimiento();
+                            $colorCumplimiento = $indicador->colorCumplimiento();
+                        @endphp
 
-                            @if($indicador->tipo_indicador)
-                                <br>
-                                <span class="badge bg-secondary">
-                                    {{ $indicador->tipo_indicador }}
+                        <tr>
+                            {{-- CÓDIGO --}}
+                            <td>
+                                <strong>
+                                    {{ $indicador->codigo }}
+                                </strong>
+                            </td>
+
+                            {{-- INDICADOR --}}
+                            <td style="min-width: 230px;">
+                                <strong>
+                                    {{ $indicador->nombre }}
+                                </strong>
+
+                                @if(!empty($indicador->tipo_indicador))
+                                    <br>
+
+                                    <span class="badge bg-secondary mt-1">
+                                        {{ $indicador->tipo_indicador }}
+                                    </span>
+                                @endif
+
+                                @if(!empty($indicador->responsable))
+                                    <br>
+
+                                    <small class="text-muted">
+                                        Responsable:
+                                        {{ $indicador->responsable }}
+                                    </small>
+                                @endif
+                            </td>
+
+                            {{-- PLANES --}}
+                            <td style="min-width: 260px;">
+                                @forelse($indicador->planes as $plan)
+                                    <div class="plan-asociado mb-2">
+                                        <strong>
+                                            {{ $plan->nombre }}
+                                        </strong>
+
+                                        <br>
+
+                                        <small class="text-muted">
+                                            {{ $plan->entidad?->nombre ?? 'Sin entidad pública' }}
+                                        </small>
+
+                                        @if(!empty($plan->periodo))
+                                            <br>
+
+                                            <small class="text-muted">
+                                                Periodo: {{ $plan->periodo }}
+                                            </small>
+                                        @endif
+                                    </div>
+                                @empty
+                                    <span class="text-muted">
+                                        Sin planes asociados
+                                    </span>
+                                @endforelse
+                            </td>
+
+                            {{-- PND --}}
+                            <td style="min-width: 150px;">
+                                @forelse($indicador->objetivosPnd as $objetivo)
+                                    <span
+                                        class="badge bg-secondary mb-1"
+                                        title="{{ $objetivo->nombre }}">
+
+                                        {{ $objetivo->codigo }}
+                                    </span>
+                                @empty
+                                    <span class="text-muted">
+                                        Sin PND
+                                    </span>
+                                @endforelse
+                            </td>
+
+                            {{-- ODS --}}
+                            <td style="min-width: 150px;">
+                                @forelse($indicador->objetivosOds as $objetivo)
+                                    <span
+                                        class="badge bg-success mb-1"
+                                        title="{{ $objetivo->nombre }}">
+
+                                        {{ $objetivo->codigo }}
+                                    </span>
+                                @empty
+                                    <span class="text-muted">
+                                        Sin ODS
+                                    </span>
+                                @endforelse
+                            </td>
+
+                            {{-- META --}}
+                            <td>
+                                {{ $indicador->meta }}
+
+                                @if(!empty($indicador->unidad_medida))
+                                    {{ $indicador->unidad_medida }}
+                                @endif
+                            </td>
+
+                            {{-- ACTUAL --}}
+                            <td>
+                                {{ $indicador->valor_actual }}
+
+                                @if(!empty($indicador->unidad_medida))
+                                    {{ $indicador->unidad_medida }}
+                                @endif
+                            </td>
+
+                            {{-- CUMPLIMIENTO --}}
+                            <td style="min-width: 190px;">
+                                <span class="badge bg-{{ $colorCumplimiento }}">
+                                    {{ $estadoCumplimiento }}
                                 </span>
-                            @endif
 
-                            @if($indicador->objetivo_pnd)
-                                <br>
-                                <small><strong>PND:</strong> {{ $indicador->objetivo_pnd }}</small>
-                            @endif
-
-                            @if($indicador->objetivo_ods)
-                                <br>
-                                <small><strong>ODS:</strong> {{ $indicador->objetivo_ods }}</small>
-                            @endif
-                        </td>
-
-                        <td>{{ $indicador->plan->nombre ?? 'Sin plan' }}</td>
-
-                        <td>{{ $indicador->meta }} {{ $indicador->unidad_medida }}</td>
-
-                        <td>{{ $indicador->valor_actual }} {{ $indicador->unidad_medida }}</td>
-
-                        <td>
-                            <span class="badge bg-{{ $color }}">
-                                {{ $estado }}
-                            </span>
-
-                            <div class="progress mt-2" style="height: 20px;">
                                 <div
-                                    class="progress-bar bg-{{ $color }}"
-                                    style="width: {{ min($cumplimiento, 100) }}%;">
-                                    {{ $cumplimiento }}%
+                                    class="progress mt-2"
+                                    style="height: 20px;">
+
+                                    <div
+                                        class="progress-bar bg-{{ $colorCumplimiento }}"
+                                        role="progressbar"
+                                        style="width: {{ min($cumplimiento, 100) }}%;"
+                                        aria-valuenow="{{ min($cumplimiento, 100) }}"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100">
+
+                                        {{ $cumplimiento }}%
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
+                            </td>
 
-                        <td>
-                            <a href="{{ route('indicadores.show', $indicador) }}" class="btn btn-sm btn-secondary">
-                                Ver
-                            </a>
+                            {{-- ACCIONES --}}
+                            <td>
+                                <a
+                                    href="{{ route('indicadores.show', $indicador) }}"
+                                    class="btn btn-sm btn-secondary">
 
-                            <a href="{{ route('indicadores.edit', $indicador) }}" class="btn btn-sm btn-warning">
-                                Editar
-                            </a>
+                                    Ver
+                                </a>
 
-                            <form
-                                action="{{ route('indicadores.destroy', $indicador) }}"
-                                method="POST"
-                                class="d-inline"
-                                onsubmit="return confirm('¿Eliminar este indicador?')">
-                                @csrf
-                                @method('DELETE')
+                                <a
+                                    href="{{ route('indicadores.edit', $indicador) }}"
+                                    class="btn btn-sm btn-warning">
 
-                                <button class="btn btn-sm btn-danger">
-                                    Eliminar
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="7" class="text-center text-muted">
-                            No existen indicadores registrados.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                                    Editar
+                                </a>
+
+                                <form
+                                    action="{{ route('indicadores.destroy', $indicador) }}"
+                                    method="POST"
+                                    class="d-inline"
+                                    onsubmit="return confirm('¿Eliminar este indicador?')">
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-danger">
+
+                                        Eliminar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td
+                                colspan="9"
+                                class="text-center text-muted">
+
+                                No existen indicadores registrados.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
         @if(method_exists($indicadores, 'links'))
-            {{ $indicadores->links() }}
+            <div class="mt-3">
+                {{ $indicadores->links('pagination::bootstrap-5') }}
+            </div>
         @endif
     </div>
 </div>
+
+<style>
+    .plan-asociado {
+        padding: 7px 8px;
+        background: #e2e2e2;
+        border: 1px solid #999;
+    }
+
+    .plan-asociado:last-child {
+        margin-bottom: 0 !important;
+    }
+
+    .badge {
+        white-space: normal;
+        text-align: left;
+    }
+
+    .table td,
+    .table th {
+        vertical-align: middle;
+    }
+</style>
 
 @endsection

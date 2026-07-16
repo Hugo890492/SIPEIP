@@ -2,69 +2,65 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PlanInstitucional;
-use App\Models\Indicador;
-use App\Models\Seguimiento;
 use App\Models\Auditoria;
-use App\Exports\PlanesExport;
-use App\Exports\IndicadoresExport;
-use App\Exports\SeguimientosExport;
-use App\Exports\AuditoriasExport;
+use App\Models\EntidadPublica;
+use App\Models\Indicador;
+use App\Models\PlanInstitucional;
+use App\Models\Seguimiento;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Maatwebsite\Excel\Facades\Excel;
 
 class ReporteController extends Controller
 {
     public function index()
     {
-        return view('reportes.index');
+        return view('reportes.index', [
+            'totalEntidades' => EntidadPublica::count(),
+            'totalPlanes' => PlanInstitucional::count(),
+            'totalIndicadores' => Indicador::count(),
+            'totalSeguimientos' => Seguimiento::count(),
+            'totalAuditorias' => Auditoria::count(),
+        ]);
     }
 
     public function planesPdf()
     {
-        $planes = PlanInstitucional::with('entidad')->orderBy('id', 'desc')->get();
-        $pdf = Pdf::loadView('reportes.pdf.planes', compact('planes'))->setPaper('a4', 'landscape');
-        return $pdf->download('reporte_planes_institucionales.pdf');
-    }
+        $planes = PlanInstitucional::with([
+            'entidad', 'objetivosPnd', 'objetivosOds', 'indicadores', 'seguimientos'
+        ])->orderBy('nombre')->get();
 
-    public function planesExcel()
-    {
-        return Excel::download(new PlanesExport, 'reporte_planes_institucionales.xlsx');
+        return Pdf::loadView('reportes.pdf.planes', compact('planes'))
+            ->setPaper('a4', 'landscape')
+            ->download('reporte_planes_institucionales.pdf');
     }
 
     public function indicadoresPdf()
     {
-        $indicadores = Indicador::with('plan')->orderBy('id', 'desc')->get();
-        $pdf = Pdf::loadView('reportes.pdf.indicadores', compact('indicadores'))->setPaper('a4', 'landscape');
-        return $pdf->download('reporte_indicadores.pdf');
-    }
+        $indicadores = Indicador::with([
+            'plan.entidad', 'plan.objetivosPnd', 'plan.objetivosOds'
+        ])->orderBy('codigo')->get();
 
-    public function indicadoresExcel()
-    {
-        return Excel::download(new IndicadoresExport, 'reporte_indicadores.xlsx');
+        return Pdf::loadView('reportes.pdf.indicadores', compact('indicadores'))
+            ->setPaper('a4', 'landscape')
+            ->download('reporte_indicadores_estrategicos.pdf');
     }
 
     public function seguimientosPdf()
     {
-        $seguimientos = Seguimiento::with('plan')->orderBy('id', 'desc')->get();
-        $pdf = Pdf::loadView('reportes.pdf.seguimientos', compact('seguimientos'))->setPaper('a4', 'landscape');
-        return $pdf->download('reporte_seguimientos.pdf');
-    }
+        $seguimientos = Seguimiento::with([
+            'plan.entidad', 'plan.indicadores', 'plan.objetivosPnd', 'plan.objetivosOds'
+        ])->orderByDesc('fecha_reporte')->get();
 
-    public function seguimientosExcel()
-    {
-        return Excel::download(new SeguimientosExport, 'reporte_seguimientos.xlsx');
+        return Pdf::loadView('reportes.pdf.seguimientos', compact('seguimientos'))
+            ->setPaper('a4', 'landscape')
+            ->download('reporte_seguimiento_institucional.pdf');
     }
 
     public function auditoriasPdf()
     {
-        $auditorias = Auditoria::with('usuario')->orderBy('id', 'desc')->get();
-        $pdf = Pdf::loadView('reportes.pdf.auditorias', compact('auditorias'))->setPaper('a4', 'landscape');
-        return $pdf->download('reporte_auditoria.pdf');
-    }
+        $auditorias = Auditoria::with('usuario')->orderByDesc('created_at')->get();
 
-    public function auditoriasExcel()
-    {
-        return Excel::download(new AuditoriasExport, 'reporte_auditoria.xlsx');
+        return Pdf::loadView('reportes.pdf.auditorias', compact('auditorias'))
+            ->setPaper('a4', 'landscape')
+            ->download('reporte_auditoria.pdf');
     }
 }
