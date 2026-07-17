@@ -197,8 +197,13 @@
     <a href="{{ route('usuarios.index') }}" class="menu-btn">Usuarios</a>
 @endif
 
-@if(auth()->user()->tienePermiso('roles.ver'))
-    <a href="{{ route('roles.index') }}" class="menu-btn">Roles</a>
+@if(
+    auth()->user()->tienePermiso('roles.ver')
+    && Route::has('roles.index')
+)
+    <a href="{{ route('roles.index') }}" class="menu-btn">
+        Roles
+    </a>
 @endif
 
 @if(auth()->user()->tienePermiso('entidades.ver'))

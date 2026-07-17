@@ -34,20 +34,27 @@ class ReporteController extends Controller
     }
 
     public function indicadoresPdf()
-    {
-        $indicadores = Indicador::with([
-            'plan.entidad', 'plan.objetivosPnd', 'plan.objetivosOds'
-        ])->orderBy('codigo')->get();
+                {
+                    $indicadores = Indicador::with([
+                        'planes.entidad',
+                        'objetivosPnd',
+                        'objetivosOds',
+                    ])
+                    ->orderBy('codigo')
+                    ->get();
 
-        return Pdf::loadView('reportes.pdf.indicadores', compact('indicadores'))
-            ->setPaper('a4', 'landscape')
-            ->download('reporte_indicadores_estrategicos.pdf');
-    }
+                    return Pdf::loadView(
+                        'reportes.pdf.indicadores',
+                        compact('indicadores')
+                    )
+                    ->setPaper('a4', 'landscape')
+                    ->download('reporte_indicadores_estrategicos.pdf');
+                }
 
     public function seguimientosPdf()
     {
         $seguimientos = Seguimiento::with([
-            'plan.entidad', 'plan.indicadores', 'plan.objetivosPnd', 'plan.objetivosOds'
+            'planes.entidad', 'planes.indicadores', 'planes.objetivosPnd', 'planes.objetivosOds'
         ])->orderByDesc('fecha_reporte')->get();
 
         return Pdf::loadView('reportes.pdf.seguimientos', compact('seguimientos'))

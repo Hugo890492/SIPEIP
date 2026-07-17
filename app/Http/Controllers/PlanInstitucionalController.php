@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
+
 class PlanInstitucionalController extends Controller
 {
     /**
@@ -224,7 +225,25 @@ public function descargarPdf(PlanInstitucional $plane)
             'plan' => $plane,
         ]);
     }
+    public function pdf(PlanInstitucional $plan)
+{
+    $plan->load([
+        'entidad',
+        'objetivosPnd',
+        'objetivosOds',
+        'indicadores',
+        'seguimientos',
+    ]);
 
+    return Pdf::loadView(
+        'planes.pdf',
+        compact('plan')
+    )
+    ->setPaper('a4', 'portrait')
+    ->download(
+        'plan_institucional_' . $plan->id . '.pdf'
+    );
+}
     /**
      * Mostrar el formulario de edición.
      */

@@ -92,12 +92,10 @@
     </div>
 
     <div>
-    <a
-        href="{{ route('planes.pdf', $plan) }}"
-        class="btn btn-danger">
-
-        Descargar PDF
-    </a>
+        <a href="{{ route('planes.pdf', ['plane' => $plan->id]) }}"
+   class="btn btn-danger">
+    Descargar PDF
+        </a>
 
     <a
         href="{{ route('planes.edit', $plan) }}"
