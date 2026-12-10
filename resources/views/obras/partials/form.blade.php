@@ -1,0 +1,16 @@
+@if($errors->any())<div class="alert alert-danger"><strong>Revisa los datos:</strong><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+<div class="row g-3">
+    <div class="col-md-4"><label class="form-label">Código *</label><input class="form-control" name="codigo" value="{{ old('codigo', $obra?->codigo) }}" maxlength="50" required></div>
+    <div class="col-md-8"><label class="form-label">Proyecto de inversión *</label><select class="form-select" name="proyecto_id" required><option value="">Seleccione un proyecto</option>@foreach($proyectos as $proyecto)<option value="{{ $proyecto->id }}" @selected((string) old('proyecto_id',$obra?->proyecto_id)===(string)$proyecto->id)>{{ $proyecto->codigo }} — {{ $proyecto->nombre }} · {{ $proyecto->entidad?->nombre }}</option>@endforeach</select></div>
+    <div class="col-md-7"><label class="form-label">Nombre de la obra *</label><input class="form-control" name="nombre" value="{{ old('nombre',$obra?->nombre) }}" required maxlength="255"></div>
+    <div class="col-md-5"><label class="form-label">Ubicación</label><input class="form-control" name="ubicacion" value="{{ old('ubicacion',$obra?->ubicacion) }}" maxlength="255"></div>
+    <div class="col-12"><label class="form-label">Descripción</label><textarea class="form-control" name="descripcion" rows="2">{{ old('descripcion',$obra?->descripcion) }}</textarea></div>
+    <div class="col-md-4"><label class="form-label">Presupuesto USD *</label><input type="number" step="0.01" min="0" class="form-control" name="presupuesto" value="{{ old('presupuesto',$obra?->presupuesto ?? 0) }}" required></div>
+    <div class="col-md-4"><label class="form-label">Monto ejecutado USD *</label><input type="number" step="0.01" min="0" class="form-control" name="monto_ejecutado" value="{{ old('monto_ejecutado',$obra?->monto_ejecutado ?? 0) }}" required></div>
+    <div class="col-md-4"><label class="form-label">Avance físico (%) *</label><input type="number" step="0.01" min="0" max="100" class="form-control" name="porcentaje_avance" value="{{ old('porcentaje_avance',$obra?->porcentaje_avance ?? 0) }}" required></div>
+    <div class="col-md-4"><label class="form-label">Fecha de inicio</label><input type="date" class="form-control" name="fecha_inicio" value="{{ old('fecha_inicio',$obra?->fecha_inicio?->format('Y-m-d')) }}"></div>
+    <div class="col-md-4"><label class="form-label">Fecha de finalización</label><input type="date" class="form-control" name="fecha_fin" value="{{ old('fecha_fin',$obra?->fecha_fin?->format('Y-m-d')) }}"></div>
+    <div class="col-md-4"><label class="form-label">Estado *</label><select class="form-select" name="estado" required>@foreach($estados as $estado)<option value="{{ $estado }}" @selected(old('estado',$obra?->estado ?? 'Programada')===$estado)>{{ $estado }}</option>@endforeach</select></div>
+    <div class="col-12"><label class="form-label">Observaciones</label><textarea class="form-control" name="observaciones" rows="3">{{ old('observaciones',$obra?->observaciones) }}</textarea></div>
+</div>
+<div class="mt-3 d-flex gap-2"><button class="btn btn-primary" type="submit">Guardar</button><a class="btn btn-secondary" href="{{ route('obras.index') }}">Cancelar</a></div>

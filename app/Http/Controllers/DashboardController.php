@@ -1,0 +1,8 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\{User,Rol,EntidadPublica,PlanInstitucional,Indicador,Seguimiento,Proyecto,Obra,ActividadPoa,AnalisisFoda,NotificacionPoa};
+use App\Services\AccesoV2 as A;
+use Illuminate\Http\Request;
+class DashboardController extends Controller {
+ public function index(Request $r){$u=$r->user();$global=A::global($u);$p=A::alcance(Proyecto::query(),$u);$poa=ActividadPoa::query();if(!$global&&!A::transversal($u))$poa->where('entidad_publica_id',$u->entidad_publica_id??-1)->where('unidad_administrativa',trim((string)$u->unidad_administrativa));$cards=[];if($global){$cards['Usuarios']=User::count();$cards['Entidades']=EntidadPublica::count();$cards['Planes']=PlanInstitucional::count();$cards['Indicadores']=Indicador::count();$cards['Seguimientos']=Seguimiento::count();}if($u->tienePermiso('proyectos.ver'))$cards['Proyectos']=(clone $p)->count();if($u->tienePermiso('foda.ver'))$cards['FODA vigentes']=AnalisisFoda::whereHas('proyecto',fn($q)=>A::alcance($q,$u))->count();if($u->tienePermiso('obras.ver'))$cards['Obras']=Obra::whereHas('proyecto',fn($q)=>A::alcance($q,$u))->count();if($u->tienePermiso('poa.ver'))$cards['Actividades POA']=(clone $poa)->count();if($u->tienePermiso('notificaciones.ver'))$cards['Notificaciones no leídas']=NotificacionPoa::where('usuario_id',$u->id)->where('bandeja',true)->whereNull('leida_en')->count();return view('dashboard.index',['cards'=>$cards,'proyectos'=>$u->tienePermiso('proyectos.ver')?$p->latest('id')->take(5)->get():collect(),'actividades'=>$u->tienePermiso('poa.ver')?$poa->latest('id')->take(5)->get():collect()]);}
+}

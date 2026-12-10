@@ -1,0 +1,9 @@
+@extends('layouts.app')
+@section('content')
+<h2>Historial de entrega de notificaciones POA</h2><p>«Enviado» significa aceptación por el transporte de correo; «Simulado» corresponde al modo local de pruebas.</p><div class="card mb-3"><div class="card-header">Filtros de consulta</div><div class="card-body"><form method="GET" action="{{ route('notificaciones.historial') }}" class="row g-2 align-items-end">
+@include('partials.filtro_select',['campo'=>'evento','etiqueta'=>'Evento','opciones'=>['EV-01'=>'EV-01 — En revisión','EV-02'=>'EV-02 — Decisión','EV-03'=>'EV-03 — Revisión pendiente','EV-04'=>'EV-04 — Próximo vencimiento','EV-05'=>'EV-05 — Vencida'],'todos'=>'Todos','clase'=>'col-md-3'])
+@include('partials.filtro_select',['campo'=>'usuario_id','etiqueta'=>'Destinatario','opciones'=>$destinatarios,'todos'=>'Todos','clase'=>'col-md-3'])
+@include('partials.filtro_select',['campo'=>'estado_correo','etiqueta'=>'Estado del correo','opciones'=>$estadosCorreo,'todos'=>'Todos','clase'=>'col-md-3'])
+<div class="col-12"><button class="btn btn-primary" type="submit">Filtrar</button> <a class="btn btn-secondary" href="{{ route('notificaciones.historial') }}">Limpiar filtros</a></div></form></div></div>
+<div class="table-responsive"><table class="table"><thead><tr><th>Fecha evento</th><th>Evento</th><th>Actividad</th><th>Destinatario</th><th>Bandeja</th><th>Correo</th><th>Intentos</th><th>Incidencia</th></tr></thead><tbody>@forelse($registros as $n)<tr><td>{{ $n->evento->ocurrido_en }}</td><td>{{ $n->evento->tipo }}</td><td>{{ $n->evento->actividad->codigo }}</td><td>{{ $n->usuario->name }}</td><td>{{ $n->bandeja?($n->leida_en?'Leída':'Disponible'):'Deshabilitada' }}</td><td>{{ $n->estado_correo }}</td><td>{{ $n->intentos }}</td><td>{{ $n->error }}</td></tr>@empty<tr><td colspan="8">Sin notificaciones emitidas.</td></tr>@endforelse</tbody></table></div>{{ $registros->links() }}
+@endsection
